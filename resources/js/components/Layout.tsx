@@ -1,0 +1,202 @@
+
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import {
+  LayoutDashboard, ShoppingCart, Package, RotateCcw, Wallet,
+  BarChart3, Archive, Bell, ShieldCheck, AlertCircle,
+  Trash2, Menu, LogOut, UserCog, Settings as SettingsIcon, Landmark, Terminal, Truck, Clock, X, Eye, Copy, UserCircle, History
+} from 'lucide-react';
+import { ViewType, Product, User as UserType, UserRole, SystemSettings } from '../types';
+
+interface LayoutProps {
+  currentView: ViewType;
+  setView: (view: ViewType) => void;
+  products: Product[];
+  onReset: () => void;
+  onRestore: (data: any) => void;
+  onProductClick?: (product: Product) => void;
+  children: React.ReactNode;
+  toast: { message: string; type: 'success' | 'error' } | null;
+  onCloseToast: () => void;
+  user: UserType;
+  onLogout: () => void;
+  settings: SystemSettings;
+  enabledViews?: ViewType[];
+}
+
+const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, children, toast, onCloseToast, user, onLogout, settings, onProductClick }) => {
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const notificationRef = useRef<HTMLDivElement>(null);
+
+  const lowStockItems = useMemo(() =>
+    products.filter(p => !p.isDeleted && p.stock <= p.lowStockThreshold),
+    [products]
+  );
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
+        setShowNotifications(false);
+      }
+    };
+    if (showNotifications) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showNotifications]);
+
+  useEffect(() => {
+    if (toast) {
+      const timer = setTimeout(() => onCloseToast(), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [toast, onCloseToast]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const navItems: Array<{ id: ViewType; label: string; icon: any; roles: UserRole[] }> = [
+    { id: 'dashboard', label: 'الرئيسية', icon: LayoutDashboard, roles: ['admin', 'supervisor', 'general_manager', 'branch_manager', 'it_support'] },
+    { id: 'dailyLogs', label: 'سجل العمليات', icon: History, roles: ['admin', 'general_manager', 'branch_manager', 'it_support'] },
+    { id: 'sales', label: 'المبيعات', icon: ShoppingCart, roles: ['admin', 'supervisor', 'cashier', 'branch_manager', 'general_manager'] },
+    { id: 'purchases', label: 'التوريدات', icon: Truck, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor', 'storekeeper'] },
+    { id: 'inventory', label: 'المخزن', icon: Package, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor', 'storekeeper'] },
+    { id: 'treasury', label: 'الخزنة', icon: Landmark, roles: ['admin', 'general_manager'] },
+    { id: 'returns', label: 'المرتجعات', icon: RotateCcw, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor'] },
+    { id: 'staff', label: 'الكوادر والفروع', icon: UserCog, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor', 'it_support'] },
+    { id: 'expenses', label: 'المصاريف', icon: Wallet, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor'] },
+    { id: 'reports', label: 'التقارير', icon: BarChart3, roles: ['admin', 'general_manager', 'branch_manager'] },
+    { id: 'archive', label: 'ارشيف الفواتير', icon: Archive, roles: ['admin', 'general_manager', 'branch_manager'] },
+    { id: 'recycleBin', label: 'المحذوفات', icon: Trash2, roles: ['admin', 'it_support'] },
+    { id: 'userProfile', label: 'صفحتي الشخصية', icon: UserCircle, roles: ['admin', 'supervisor', 'cashier', 'branch_manager', 'general_manager', 'storekeeper', 'employee', 'worker'] },
+    { id: 'itControl', label: 'لوحة IT', icon: Terminal, roles: ['it_support'] },
+    { id: 'settings', label: 'الإعدادات والنسخ', icon: SettingsIcon, roles: ['admin'] },
+  ];
+
+  const filteredNav = navItems.filter(item => {
+    if (enabledViews && !enabledViews.includes(item.id)) return false;
+    const hasBaseRoleAccess = user.role === 'admin' || user.role === 'it_support' || item.roles.includes(user.role);
+    const hiddenForThisRole = (settings.roleHiddenSections?.[user.role] || []).includes(item.id);
+    if (user.role === 'admin' || user.role === 'it_support' || user.role === 'general_manager') return hasBaseRoleAccess;
+    return hasBaseRoleAccess && !hiddenForThisRole;
+  });
+
+  return (
+    <div className="flex h-screen bg-slate-50 overflow-hidden font-['Cairo']" dir="rtl">
+      {toast && (
+        <div className={`fixed top-6 left-1/2 -translate-x-1/2 z-[5000] flex items-center gap-3 px-6 py-3 rounded-2xl shadow-2xl border animate-in transition-all ${
+          toast.type === 'success' ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-rose-600 border-rose-500 text-white'
+        }`}>
+          {toast.type === 'success' ? <ShieldCheck size={18} /> : <AlertCircle size={18} />}
+          <span className="font-black text-xs">{toast.message}</span>
+        </div>
+      )}
+
+      <aside className={`fixed lg:static inset-y-0 right-0 w-64 h-screen bg-white border-l border-slate-200 flex flex-col z-[60] transform transition-transform duration-300 ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
+        <div className="p-5 flex items-center justify-between border-b border-slate-50">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg font-black text-xl">
+              {settings.logoUrl ? <img src={settings.logoUrl} className="w-full h-full object-contain rounded-xl" alt="Logo"/> : settings.appName[0]}
+            </div>
+            <div>
+              <h1 className="font-black text-slate-800 text-sm leading-tight truncate max-w-[120px]">{settings.appName}</h1>
+              <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-1">نظام ميزة المحترف</p>
+            </div>
+          </div>
+        </div>
+
+        <nav className="flex-1 px-4 py-4 overflow-y-auto scrollbar-hide space-y-1">
+          {filteredNav.map((item) => {
+            const Icon = item.icon;
+            const isActive = currentView === item.id;
+            return (
+              <button key={item.id} onClick={() => { setView(item.id); setIsSidebarOpen(false); }} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all ${isActive ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-50 hover:text-indigo-600'}`}>
+                <div className="flex items-center gap-3"><Icon size={18} /><span className="font-bold text-[11px]">{item.label}</span></div>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="mt-auto p-4 bg-slate-50/50 border-t border-slate-100">
+          <div className="px-4 py-2 mb-4 bg-white rounded-xl border border-slate-200 flex items-center gap-3">
+             <div className="w-8 h-8 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center font-black text-xs">{user.fullName[0]}</div>
+             <div className="min-w-0"><p className="text-[9px] font-black text-slate-800 truncate">{user.fullName}</p><p className="text-[7px] font-bold text-indigo-500 uppercase">{user.role}</p></div>
+          </div>
+          <button onClick={onLogout} className="flex items-center justify-center gap-2 w-full py-3 text-rose-600 bg-white hover:bg-rose-50 rounded-xl transition-all font-black text-[10px] border border-slate-200 shadow-sm">
+            <LogOut size={14} />
+            <span>تسجيل الخروج</span>
+          </button>
+        </div>
+      </aside>
+
+      <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
+        <header className="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-40 no-print shrink-0">
+          <div className="flex items-center gap-4">
+            <button onClick={() => setIsSidebarOpen(true)} className="lg:hidden p-2.5 bg-slate-100 text-slate-600 rounded-xl"><Menu size={20} /></button>
+            <h2 className="text-xl font-black text-slate-800 tracking-tighter">{navItems.find(i => i.id === currentView)?.label || 'الرئيسية'}</h2>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="hidden md:flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100">
+              <Clock size={16} /><p className="text-xs font-black">{currentTime.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}</p>
+            </div>
+
+            <div className="relative" ref={notificationRef}>
+              <button
+                onClick={() => setShowNotifications(!showNotifications)}
+                className={`w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-slate-100 shadow-sm relative transition-all ${showNotifications ? 'bg-indigo-50 border-indigo-200' : ''}`}
+              >
+                <Bell size={18} className={lowStockItems.length > 0 ? 'text-rose-500 animate-bounce' : 'text-slate-400'} />
+                {lowStockItems.length > 0 && <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-rose-600 rounded-full border-2 border-white"></span>}
+              </button>
+
+              {showNotifications && (
+                <div className="absolute top-full left-0 mt-3 w-80 bg-white rounded-[2rem] shadow-2xl border border-slate-100 overflow-hidden z-[100] animate-in">
+                  <div className="p-5 border-b bg-slate-50 flex justify-between items-center">
+                    <h4 className="text-xs font-black text-slate-800">إشعارات النواقص</h4>
+                    <button onClick={() => setShowNotifications(false)}><X size={14}/></button>
+                  </div>
+                  <div className="max-h-64 overflow-y-auto p-2">
+                    {lowStockItems.length === 0 ? (
+                      <p className="p-10 text-center text-[10px] font-bold text-slate-300 italic">لا توجد نواقص حالياً</p>
+                    ) : (
+                      lowStockItems.map(p => (
+                        <div key={p.id} onClick={() => { onProductClick?.(p); setShowNotifications(false); }} className="p-3 hover:bg-slate-50 rounded-xl flex items-center justify-between group cursor-pointer transition-all border border-transparent hover:border-indigo-100">
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-black text-slate-700 truncate">{p.name}</p>
+                            <div className="flex items-center gap-2">
+                              <p
+                                className="text-[9px] text-slate-400 font-bold uppercase hover:text-indigo-600 transition-colors flex items-center gap-1"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  navigator.clipboard.writeText(p.code);
+                                }}
+                              >
+                                كود: #{p.code} <Copy size={8}/>
+                              </p>
+                            </div>
+                          </div>
+                          <span className="px-2 py-0.5 bg-rose-50 text-rose-600 text-[9px] font-black rounded-lg">رصيد: {p.stock}</span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  {lowStockItems.length > 0 && (
+                    <button onClick={() => { setView('inventory'); setShowNotifications(false); }} className="w-full py-3 bg-indigo-600 text-white font-black text-[10px] hover:bg-indigo-700">عرض المخزن بالكامل</button>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+        <div className="flex-1 overflow-y-auto p-8 scrollbar-hide">{children}</div>
+      </main>
+    </div>
+  );
+};
+
+export default Layout;
