@@ -192,6 +192,7 @@ export interface Supplier {
   totalDebt: number;
   totalPaid: number;
   totalSupplied: number;
+  creditBalance?: number;
   taxNumber?: string;
   isDeleted?: boolean;
 }

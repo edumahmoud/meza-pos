@@ -23,6 +23,8 @@ Route::prefix('api')->middleware(\App\Http\Middleware\NoStore::class)->group(fun
         Route::get('purchases',[ProcurementController::class,'index']);
         Route::post('purchases',[ProcurementController::class,'receive']);
         Route::post('purchases/{id}/payments',[ProcurementController::class,'pay']);
+        Route::post('purchases/{id}/returns',[ProcurementController::class,'returns']);
+        Route::post('suppliers/{id}/refunds',[ProcurementController::class,'refund']);
         Route::get('ledger',[MovementController::class,'index']);
         Route::post('expenses',[MovementController::class,'expense']);
         Route::get('pos',[PosController::class,'bootstrap']);

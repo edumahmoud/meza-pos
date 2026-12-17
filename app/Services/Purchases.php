@@ -47,18 +47,84 @@ class Purchases
                 $items[]=['productId'=>$productId,'name'=>$p->name,'quantity'=>$qty,'costPrice'=>$cost/100,'costCents'=>$cost*$qty];
             }
             if($paidCents<0 || $paidCents>$total) $this->invalid('paid','الدفعة لا تتجاوز قيمة الفاتورة.');
-            $remaining=$total-$paidCents;
+            $creditAvailable=Ledger::cents($supplier->credit_balance);
+            $creditApplied=min($creditAvailable,max(0,$total-$paidCents));
+            $remaining=$total-$paidCents-$creditApplied;
             DB::table('purchase_records')->insert(['id'=>$id,'supplier_id'=>$supplierId,'supplier_name'=>$supplier->name,'items'=>json_encode($items,JSON_THROW_ON_ERROR),
-                'total_amount'=>$total/100,'paid_amount'=>$paidCents/100,'remaining_amount'=>$remaining/100,'timestamp'=>now()->getTimestampMs(),
-                'created_by'=>$actor->id,'branch_id'=>$actor->branch_id,'notes'=>$notes,'supplier_reference'=>$reference,
-                'payment_status'=>$remaining===0?'cash':($paidCents===0?'credit':'partial')]);
+                'total_amount'=>$total/100,'paid_amount'=>$paidCents/100,'remaining_amount'=>$remaining/100,'credit_applied'=>$creditApplied/100,
+                'timestamp'=>now()->getTimestampMs(),'created_by'=>$actor->id,'branch_id'=>$actor->branch_id,'notes'=>$notes,'supplier_reference'=>$reference,
+                'payment_status'=>$remaining===0?'settled':($paidCents===0?'credit':'partial')]);
             DB::table('suppliers')->where('id',$supplierId)->update(['total_supplied'=>(Ledger::cents($supplier->total_supplied)+$total)/100,
-                'total_paid'=>(Ledger::cents($supplier->total_paid)+$paidCents)/100,'total_debt'=>(Ledger::cents($supplier->total_debt)+$remaining)/100]);
+                'total_paid'=>(Ledger::cents($supplier->total_paid)+$paidCents)/100,'total_debt'=>(Ledger::cents($supplier->total_debt)+$remaining)/100,
+                'credit_balance'=>($creditAvailable-$creditApplied)/100]);
             if($paidCents>0){
                 DB::table('supplier_payments')->insert(['id'=>(string)Str::uuid(),'supplier_id'=>$supplierId,'purchase_id'=>$id,'amount'=>$paidCents/100,
                     'notes'=>'دفعة وقت التوريد','timestamp'=>now()->getTimestampMs()]);
                 $this->ledger->cash($actor,'purchase_payment',$id,-$paidCents);
             }
+            return $id;
+        });
+    }
+
+    /**
+     * Supplier return: a credit note. Stock and the branch carrying value go down, the supplier payable goes down
+     * first, and any excess is kept as supplier credit to offset that supplier's next deliveries.
+     * No cash leaves or enters the treasury here; a cash refund is a separate, explicit movement.
+     */
+    public function returnToSupplier(User $actor,string $purchaseId,array $lines,?string $notes=null,?string $key=null): string
+    {
+        $this->scope->action($actor,'add',self::RECEIVERS);
+        return $this->once($actor,'purchase_return',$key,[$purchaseId,$lines,$notes],function () use($actor,$purchaseId,$lines,$notes) {
+            $purchase=DB::table('purchase_records')->where(['id'=>$purchaseId,'branch_id'=>$actor->branch_id,'is_deleted'=>false])->lockForUpdate()->first();
+            abort_unless($purchase,404);
+            $supplier=DB::table('suppliers')->where('id',$purchase->supplier_id)->where('is_deleted',false)->lockForUpdate()->first(); abort_unless($supplier,404);
+            $original=collect(json_decode($purchase->items,true,512,JSON_THROW_ON_ERROR))->keyBy('productId');
+            $returned=DB::table('purchase_returns')->where('purchase_id',$purchaseId)->get()
+                ->flatMap(fn($r)=>json_decode($r->items,true,512,JSON_THROW_ON_ERROR))->groupBy('productId')->map(fn($g)=>$g->sum('quantity'));
+            $cart=collect($lines)->keyBy('productId')->sortKeys();
+            if ($cart->isEmpty() || $cart->count()!==count($lines)) $this->invalid('items','كل صنف لازم يظهر مرة واحدة.');
+            $id=(string)Str::uuid(); $items=[]; $credit=0; $carrying=0;
+            foreach($cart as $productId=>$line) {
+                $qty=(int)($line['quantity']??0);
+                if($qty<1) $this->invalid('items','راجع الكميات.');
+                $source=$original->get($productId);
+                if(!$source) $this->invalid('items','الصنف غير موجود في فاتورة التوريد.');
+                $remaining=(int)$source['quantity']-(int)($returned->get($productId)??0);
+                if($qty>$remaining) $this->invalid('items','الكمية ترجع أكبر من المتبقي في الفاتورة.');
+                $product=DB::table('products')->where('id',$productId)->lockForUpdate()->first(); abort_unless($product,404);
+                $onHand=(float)DB::table('branch_stocks')->where(['branch_id'=>$actor->branch_id,'product_id'=>$productId])->value('quantity');
+                if($qty>$onHand) $this->invalid('items','الكمية ترجع أكبر من المخزون المتاح في الفرع.');
+                $unitCost=Ledger::cents($source['costPrice']??0);
+                $carrying+=$this->ledger->stock($actor,$productId,'purchase_return',$id,-$qty);
+                $credit+=$unitCost*$qty;
+                $items[]=['productId'=>$productId,'name'=>$source['name']??$product->name,'quantity'=>$qty,'costPrice'=>$unitCost/100,'creditCents'=>$unitCost*$qty];
+            }
+            $remainingCents=Ledger::cents($purchase->remaining_amount);
+            $applied=min($remainingCents,$credit); $carried=$credit-$applied;
+            DB::table('purchase_returns')->insert(['id'=>$id,'purchase_id'=>$purchaseId,'supplier_id'=>$supplier->id,'branch_id'=>$actor->branch_id,
+                'items'=>json_encode($items,JSON_THROW_ON_ERROR),'credit_amount'=>$credit/100,'applied_to_payable'=>$applied/100,'credit_carried'=>$carried/100,
+                'carrying_value_cents'=>$carrying,'variance_cents'=>$credit-$carrying,'created_by'=>$actor->id,'timestamp'=>now()->getTimestampMs(),'notes'=>$notes]);
+            DB::table('purchase_records')->where('id',$purchaseId)->update(['remaining_amount'=>($remainingCents-$applied)/100,
+                'returned_amount'=>(Ledger::cents($purchase->returned_amount)+$credit)/100,
+                'payment_status'=>$remainingCents-$applied===0?'settled':($purchase->paid_amount>0?'partial':'credit')]);
+            DB::table('suppliers')->where('id',$supplier->id)->update(['total_supplied'=>max(0,(Ledger::cents($supplier->total_supplied)-$credit)/100),
+                'total_debt'=>(Ledger::cents($supplier->total_debt)-$applied)/100,'credit_balance'=>(Ledger::cents($supplier->credit_balance)+$carried)/100]);
+            return $id;
+        });
+    }
+
+    /** Convert part of a supplier credit balance into cash received. Separate from the return itself. */
+    public function refundCredit(User $actor,string $supplierId,int $cents,?string $notes=null,?string $key=null): string
+    {
+        $this->scope->action($actor,'add',self::PAYERS);
+        return $this->once($actor,'supplier_refund',$key,[$supplierId,$cents,$notes],function () use($actor,$supplierId,$cents,$notes) {
+            $supplier=DB::table('suppliers')->where('id',$supplierId)->where('is_deleted',false)->lockForUpdate()->first(); abort_unless($supplier,404);
+            if($cents<1 || $cents>Ledger::cents($supplier->credit_balance)) $this->invalid('amount','المبلغ أكبر من رصيد المورد الدائن.');
+            $id=(string)Str::uuid();
+            DB::table('supplier_refunds')->insert(['id'=>$id,'supplier_id'=>$supplierId,'branch_id'=>$actor->branch_id,'amount'=>$cents/100,
+                'created_by'=>$actor->id,'timestamp'=>now()->getTimestampMs(),'notes'=>$notes]);
+            DB::table('suppliers')->where('id',$supplierId)->update(['credit_balance'=>(Ledger::cents($supplier->credit_balance)-$cents)/100]);
+            $this->ledger->cash($actor,'supplier_refund',$id,$cents);
             return $id;
         });
     }

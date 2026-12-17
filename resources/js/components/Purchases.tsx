@@ -186,6 +186,7 @@ const Purchases: React.FC<PurchasesProps> = ({
                  <Landmark size={120} className="absolute -bottom-10 -left-10 opacity-10 rotate-12" />
                  <p className="text-[10px] font-black text-rose-200 uppercase mb-2">المديونية الحالية</p>
                  <h3 className="text-3xl font-black">{currentSupplier?.totalDebt.toLocaleString()} <span className="text-xs">ج.م</span></h3>
+                 {!!currentSupplier?.creditBalance&&<p className="text-[10px] font-black text-emerald-200 mt-2">رصيد دائن: {currentSupplier.creditBalance.toLocaleString()} ج.م</p>}
               </div>
            </div>
 

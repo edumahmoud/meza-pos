@@ -33,10 +33,10 @@ class CatalogController extends Controller
         $actor=$request->user(); $this->scope->active($actor,self::READERS);
         $query=DB::table('suppliers')->where('suppliers.is_deleted',false)->select('id','name','phone','tax_number');
         if ($actor->hasAnyRole(self::MANAGERS)) {
-            $query->addSelect('total_supplied','total_paid','total_debt');
+            $query->addSelect('total_supplied','total_paid','total_debt','credit_balance');
         } else {
             // Directory is shared. A branch role sees balances for its own purchase invoices only.
-            foreach (['total_supplied'=>'total_amount','total_paid'=>'paid_amount','total_debt'=>'remaining_amount'] as $alias=>$column) {
+            foreach (['total_supplied'=>'total_amount','total_paid'=>'paid_amount','total_debt'=>'remaining_amount','credit_balance'=>'credit_applied'] as $alias=>$column) {
                 $query->addSelect([$alias=>DB::table('purchase_records')->whereColumn('supplier_id','suppliers.id')->where('branch_id',$actor->branch_id)
                     ->where('is_deleted',false)->selectRaw("COALESCE(SUM($column), 0)")]);
             }
