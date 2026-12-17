@@ -71,6 +71,7 @@ class PosController extends Controller
         if ($saleRole && $branchAccess) $views[]='sales';
         if ($u->hasAnyRole(Sales::RETURNS) && $branchAccess) $views[]='returns';
         if ($canCost && $branchAccess) { $views[]='inventory'; $views[]='purchases'; }
+        if ($u->hasAnyRole(MovementController::FINANCE) && $this->scope->validBranch($u)) $views[]='treasury';
         if ($u->hasRole('admin')) $views[]='settings';
         $hidden=(array)$settings['roleHiddenSections'];
         if (!$u->hasAnyRole(['admin','general_manager'])) $views=array_values(array_diff($views,$hidden[$role]??[]));

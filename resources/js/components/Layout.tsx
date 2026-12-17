@@ -66,7 +66,7 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
     { id: 'sales', label: 'المبيعات', icon: ShoppingCart, roles: ['admin', 'supervisor', 'cashier', 'branch_manager', 'general_manager'] },
     { id: 'purchases', label: 'التوريدات', icon: Truck, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor', 'storekeeper'] },
     { id: 'inventory', label: 'المخزن', icon: Package, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor', 'storekeeper'] },
-    { id: 'treasury', label: 'الخزنة', icon: Landmark, roles: ['admin', 'general_manager'] },
+    { id: 'treasury', label: 'الخزنة والحركة', icon: Landmark, roles: ['admin', 'general_manager','branch_manager'] },
     { id: 'returns', label: 'المرتجعات', icon: RotateCcw, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor'] },
     { id: 'staff', label: 'الكوادر والفروع', icon: UserCog, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor', 'it_support'] },
     { id: 'expenses', label: 'المصاريف', icon: Wallet, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor'] },

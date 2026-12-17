@@ -2,6 +2,7 @@
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ProcurementController;
+use App\Http\Controllers\MovementController;
 use App\Http\Controllers\SessionController;
 use Illuminate\Support\Facades\Route;
 Route::view('/', 'meeza');
@@ -22,6 +23,8 @@ Route::prefix('api')->middleware(\App\Http\Middleware\NoStore::class)->group(fun
         Route::get('purchases',[ProcurementController::class,'index']);
         Route::post('purchases',[ProcurementController::class,'receive']);
         Route::post('purchases/{id}/payments',[ProcurementController::class,'pay']);
+        Route::get('ledger',[MovementController::class,'index']);
+        Route::post('expenses',[MovementController::class,'expense']);
         Route::get('pos',[PosController::class,'bootstrap']);
         Route::post('sales',[PosController::class,'checkout']);
         Route::post('returns',[PosController::class,'refund']);
