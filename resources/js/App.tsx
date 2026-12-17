@@ -12,6 +12,8 @@ import LedgerPanel from './components/LedgerPanel';
 import StaffPanel from './components/StaffPanel';
 import ReportsPanel from './components/ReportsPanel';
 import ArchivePanel from './components/ArchivePanel';
+import MessagesPanel from './components/MessagesPanel';
+import LeavesPanel from './components/LeavesPanel';
 import {api,hydrateDates} from './api';
 import {User,ViewType,Product,Invoice,ReturnRecord,SystemSettings} from './types';
 
@@ -67,6 +69,8 @@ export default function App(){
     {currentView==='staff'&&<StaffPanel user={user} notify={notify}/>}
     {currentView==='reports'&&<ReportsPanel/>}
     {currentView==='archive'&&<ArchivePanel/>}
+    {currentView==='messages'&&<MessagesPanel notify={notify}/>}
+    {currentView==='leaves'&&<LeavesPanel notify={notify}/>}
     {currentView==='purchases'&&<ProcurementPanel products={pos.products} user={user} notify={notify} onInventoryChanged={refresh}/>}
     {currentView==='inventory'&&<Inventory products={pos.products}
       onCreateProduct={canManageCatalog?async(data)=>{await api('products','POST',data);await refresh();}:undefined}

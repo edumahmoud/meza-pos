@@ -91,7 +91,7 @@ export interface StaffPayment {
 
 export type ViewType =
   | 'dashboard' | 'sales' | 'inventory' | 'returns' | 'expenses' | 'reports' | 'archive'
-  | 'recycleBin' | 'customers' | 'purchases' | 'staff' | 'settings' | 'userProfile' | 'treasury' | 'itControl' | 'dailyLogs';
+  | 'messages' | 'leaves' | 'recycleBin' | 'customers' | 'purchases' | 'staff' | 'settings' | 'userProfile' | 'treasury' | 'itControl' | 'dailyLogs';
 
 export interface SaleItem {
   productId: string;

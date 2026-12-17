@@ -75,6 +75,8 @@ class PosController extends Controller
         if ($u->hasAnyRole(StaffController::MANAGERS) && $this->scope->validBranch($u)) $views[]='staff';
         if ($u->hasAnyRole(ReportController::VIEWERS) && $this->scope->validBranch($u)) $views[]='reports';
         if ($u->hasAnyRole(['admin','general_manager'])) $views[]='archive';
+        if ($u->hasAnyRole(MessageController::USERS) && $this->scope->validBranch($u)) $views[]='messages';
+        if ($u->hasAnyRole(LeaveController::USERS) && $this->scope->validBranch($u)) $views[]='leaves';
         if ($u->hasRole('admin')) $views[]='settings';
         $hidden=(array)$settings['roleHiddenSections'];
         if (!$u->hasAnyRole(['admin','general_manager'])) $views=array_values(array_diff($views,$hidden[$role]??[]));

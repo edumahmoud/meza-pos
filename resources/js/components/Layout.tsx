@@ -3,7 +3,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   LayoutDashboard, ShoppingCart, Package, RotateCcw, Wallet,
   BarChart3, Archive, Bell, ShieldCheck, AlertCircle,
-  Trash2, Menu, LogOut, UserCog, Settings as SettingsIcon, Landmark, Terminal, Truck, Clock, X, Eye, Copy, UserCircle, History
+  Trash2, Menu, LogOut, UserCog, Settings as SettingsIcon, Landmark, Terminal, Truck, Clock, X, Eye, Copy, UserCircle, History, MessageSquare, CalendarDays
 } from 'lucide-react';
 import { ViewType, Product, User as UserType, UserRole, SystemSettings } from '../types';
 
@@ -68,6 +68,8 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
     { id: 'inventory', label: 'المخزن', icon: Package, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor', 'storekeeper'] },
     { id: 'treasury', label: 'الخزنة والحركة', icon: Landmark, roles: ['admin', 'general_manager','branch_manager'] },
     { id: 'returns', label: 'المرتجعات', icon: RotateCcw, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor'] },
+    { id: 'messages', label: 'المراسلات', icon: MessageSquare, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor', 'cashier', 'storekeeper', 'employee', 'worker', 'cleaner'] },
+    { id: 'leaves', label: 'الإجازات', icon: CalendarDays, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor', 'cashier', 'storekeeper', 'employee', 'worker', 'cleaner'] },
     { id: 'staff', label: 'الكوادر والفروع', icon: UserCog, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor', 'it_support'] },
     { id: 'expenses', label: 'المصاريف', icon: Wallet, roles: ['admin', 'general_manager', 'branch_manager', 'supervisor'] },
     { id: 'reports', label: 'التقارير', icon: BarChart3, roles: ['admin', 'general_manager', 'branch_manager'] },
