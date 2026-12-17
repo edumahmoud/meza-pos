@@ -70,7 +70,7 @@ class PosController extends Controller
         $views=['userProfile'];
         if ($saleRole && $branchAccess) $views[]='sales';
         if ($u->hasAnyRole(Sales::RETURNS) && $branchAccess) $views[]='returns';
-        if ($canCost && $branchAccess) $views[]='inventory';
+        if ($canCost && $branchAccess) { $views[]='inventory'; $views[]='purchases'; }
         if ($u->hasRole('admin')) $views[]='settings';
         $hidden=(array)$settings['roleHiddenSections'];
         if (!$u->hasAnyRole(['admin','general_manager'])) $views=array_values(array_diff($views,$hidden[$role]??[]));

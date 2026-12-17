@@ -218,7 +218,8 @@ export interface PurchaseRecord {
   isDeleted?: boolean;
   taxNumber?: string;
   supplierInvoiceNumber?: string;
-  paymentStatus?: 'cash' | 'credit';
+  paymentStatus?: 'cash' | 'credit' | 'partial';
+  returnedAmount?: number;
   date: string;
   time: string;
   createdBy: string;

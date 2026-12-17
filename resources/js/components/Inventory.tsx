@@ -195,7 +195,8 @@ export const ProductEditModal: React.FC<{ product: Product, onClose: () => void,
 interface InventoryProps {
   products: Product[];
   onUpdateProduct: (id: string, updates: Partial<Product>) => Promise<void>;
-  onDeleteProduct: (id: string, reason: string, user: UserType) => void;
+  onDeleteProduct: (id: string, reason: string, user: UserType) => Promise<void>;
+  onCreateProduct?:(data:{name:string;code:string;description:string;retail_price:number})=>Promise<void>;
   onProductClick?: (product: Product) => void;
   onShowToast?: (message: string, type: 'success' | 'error') => void;
   user: UserType;
@@ -203,7 +204,7 @@ interface InventoryProps {
   readOnly?: boolean;
 }
 
-const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDeleteProduct, onShowToast, user, canDelete, onProductClick, readOnly }) => {
+const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDeleteProduct, onShowToast, user, canDelete, onProductClick, readOnly,onCreateProduct }) => {
   const isAdmin = user.role === 'admin' || user.role === 'it_support' || user.role === 'general_manager';
   const [searchTerm, setSearchTerm] = useState('');
   const [confirmDelete, setConfirmDelete] = useState<{id: string, reason: string} | null>(null);
@@ -238,15 +239,24 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
     setSortConfig({ key, direction });
   };
 
-  const handleDeleteSubmit = () => {
-    if (!confirmDelete || !confirmDelete.reason.trim()) return;
-    onDeleteProduct(confirmDelete.id, confirmDelete.reason, user);
-    onShowToast?.("تم نقل الصنف لسجل الأرشفة المركزي", "success");
-    setConfirmDelete(null);
+  const [busy,setBusy]=useState(false);
+  const [newProduct,setNewProduct]=useState<{name:string;code:string;description:string;retail_price:number}|null>(null);
+  const handleDeleteSubmit=async()=>{
+    if(busy||!confirmDelete||!confirmDelete.reason.trim())return;
+    setBusy(true);try{await onDeleteProduct(confirmDelete.id,confirmDelete.reason.trim(),user);onShowToast?.('تمت أرشفة الصنف.','success');setConfirmDelete(null);}
+    catch(err){onShowToast?.(err instanceof Error?err.message:'تعذرت الأرشفة.','error');}finally{setBusy(false);}
   };
-
   return (
     <div className="space-y-8 animate-in font-['Cairo'] pb-12 select-text" dir="rtl">
+      {onCreateProduct&&<div><button className="bg-indigo-600 text-white rounded-xl p-3 font-black" onClick={()=>setNewProduct({name:'',code:'',description:'',retail_price:0})}>إضافة صنف</button></div>}
+      {newProduct&&onCreateProduct&&<form className="bg-white border rounded-3xl p-5 grid grid-cols-1 md:grid-cols-2 gap-3" onSubmit={async e=>{
+        e.preventDefault();setBusy(true);try{await onCreateProduct(newProduct);setNewProduct(null);onShowToast?.('تم إضافة الصنف. سجّل توريدًا لإضافة المخزون.','success');}
+        catch(err){onShowToast?.(err instanceof Error?err.message:'تعذر إضافة الصنف.','error');}finally{setBusy(false);}
+      }}><label>اسم الصنف<input className="block border rounded-xl p-2 w-full" required aria-label="اسم الصنف الجديد" value={newProduct.name} onChange={e=>setNewProduct({...newProduct,name:e.target.value})}/></label>
+      <label>الكود / الباركود<input className="block border rounded-xl p-2 w-full" required dir="ltr" value={newProduct.code} onChange={e=>setNewProduct({...newProduct,code:e.target.value})}/></label>
+      <label>سعر البيع<input className="block border rounded-xl p-2 w-full" required type="number" step="0.01" min="0" value={newProduct.retail_price} onChange={e=>setNewProduct({...newProduct,retail_price:Number(e.target.value)})}/></label>
+      <label>وصف<input className="block border rounded-xl p-2 w-full" value={newProduct.description} onChange={e=>setNewProduct({...newProduct,description:e.target.value})}/></label>
+      <div className="flex gap-3"><button disabled={busy} className="bg-indigo-600 text-white px-4 py-2 rounded-xl">حفظ الصنف</button><button type="button" onClick={()=>setNewProduct(null)}>إلغاء</button></div></form>}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-4">
         <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm col-span-1 md:col-span-2">
           <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl w-fit mb-4"><Landmark size={20}/></div>
@@ -362,7 +372,7 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
                 <textarea autoFocus className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none font-bold text-xs h-28" placeholder="سبب الحذف..." value={confirmDelete.reason} onChange={e => setConfirmDelete({...confirmDelete, reason: e.target.value})} />
                 <div className="flex gap-3">
                   <button onClick={() => setConfirmDelete(null)} className="flex-1 py-4 bg-slate-100 text-slate-500 font-black rounded-xl text-xs">تراجع</button>
-                  <button onClick={handleDeleteSubmit} disabled={!confirmDelete.reason.trim()} className="flex-[2] py-4 bg-rose-600 text-white font-black rounded-xl shadow-xl text-xs disabled:opacity-50">أرشفة وحذف</button>
+                  <button disabled={busy} onClick={handleDeleteSubmit} disabled={!confirmDelete.reason.trim()} className="flex-[2] py-4 bg-rose-600 text-white font-black rounded-xl shadow-xl text-xs disabled:opacity-50">أرشفة وحذف</button>
                 </div>
              </div>
           </div>

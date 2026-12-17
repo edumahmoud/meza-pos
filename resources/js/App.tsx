@@ -7,6 +7,7 @@ import Returns from './components/Returns';
 import Inventory,{ProductDetailsModal} from './components/Inventory';
 import Settings from './components/Settings';
 import UserProfile from './components/UserProfile';
+import ProcurementPanel from './components/ProcurementPanel';
 import {api,hydrateDates} from './api';
 import {User,ViewType,Product,Invoice,ReturnRecord,SystemSettings} from './types';
 
@@ -44,6 +45,7 @@ export default function App(){
   if(boot || (user&&!pos))return <div className="min-h-screen grid place-items-center"><Loader2 className="animate-spin text-indigo-600" size={46}/></div>;
   if(reset)return <Reset onComplete={login} onCancel={()=>void logout()}/>;
   if(!user || !pos)return <Login onLogin={login} onResetRequired={()=>setReset(true)}/>;
+  const canManageCatalog=['admin','general_manager'].includes(user.role);
   const changeView=(view:ViewType)=>{if(pos.views.includes(view))setView(view);else notify('القسم غير متاح في المرحلة الأولى.','error');};
   const sale=async(invoice:Invoice,key:string,draftId?:string)=>{
     await api('sales','POST',{...invoice,request_key:key,draft_id:draftId,items:invoice.items.map(({productId,quantity})=>({productId,quantity}))});
@@ -57,7 +59,12 @@ export default function App(){
     onProductClick={setSelected} toast={toast} onCloseToast={()=>setToast(null)} user={user} onLogout={()=>void logout()} settings={pos.settings} enabledViews={pos.views}>
     {currentView==='sales'&&<Sales products={pos.products} invoices={pos.invoices} onSaveInvoice={sale} onGoToView={changeView} onShowToast={notify} user={user} settings={pos.settings} canSell={pos.canSell}/>}
     {currentView==='returns'&&<Returns invoices={pos.invoices} returns={pos.returns} onAddReturn={refund} onDeleteReturn={()=>notify('حذف المرتجعات غير متاح.','error')} onShowToast={notify} user={user} canReturn={pos.canReturn}/>}
-    {currentView==='inventory'&&<Inventory products={pos.products} onUpdateProduct={async()=>{throw new Error('تعديل المخزون في المرحلة التالية.');}} onDeleteProduct={()=>notify('حذف المخزون غير متاح.','error')} onShowToast={notify} user={user} canDelete={false} onProductClick={setSelected} readOnly/>}
+    {currentView==='purchases'&&<ProcurementPanel products={pos.products} user={user} notify={notify} onInventoryChanged={refresh}/>}
+    {currentView==='inventory'&&<Inventory products={pos.products}
+      onCreateProduct={canManageCatalog?async(data)=>{await api('products','POST',data);await refresh();}:undefined}
+      onUpdateProduct={async(id,updates)=>{await api(`products/${id}`,'PATCH',{name:updates.name,description:updates.description,retail_price:updates.retailPrice});await refresh();}}
+      onDeleteProduct={async(id,reason)=>{await api(`products/${id}`,'DELETE',{reason});await refresh();}}
+      onShowToast={notify} user={user} canDelete={canManageCatalog} onProductClick={setSelected} readOnly={!canManageCatalog}/>}
     {currentView==='settings'&&<Settings onShowToast={notify} settings={pos.settings} onSettings={settings=>{setPos({...pos,settings});void refresh().catch(e=>notify(e.message,'error'));}}/>}
     {currentView==='userProfile'&&<UserProfile user={user} staffPayments={[]} invoices={pos.invoices} onShowToast={notify} onUpdateCurrentUser={x=>setUser({...user,...x})}/>}
     {selected&&<ProductDetailsModal product={selected} onClose={()=>setSelected(null)} user={user}/>}

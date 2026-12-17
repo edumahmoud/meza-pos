@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   Search, Truck, Plus, Trash2, Save, Hash, Calendar, X, Eye, User,
   UserPlus, PackagePlus, Tag, Check, ArrowRight, FileText, ShoppingBag,
@@ -18,16 +18,21 @@ interface PurchasesProps {
   purchases: PurchaseRecord[];
   payments?: SupplierPayment[];
   onAddSupplier: (name: string, phone?: string, tax?: string) => Promise<any>;
-  onAddPurchase: (record: PurchaseRecord) => void;
+  onAddPurchase: (record: PurchaseRecord, key:string) => Promise<void>;
   onAddProduct: (n: string, d: string, w: number, r: number, s: number) => Promise<any>;
-  onAddSupplierPayment: (sId: string, amt: number, pId: string | null, notes?: string) => Promise<void>;
+  onAddSupplierPayment: (sId:string,amt:number,pId:string,notes:string,key:string)=>Promise<void>;
+  canManageSuppliers:boolean;
+  canPay:boolean;
+  onEditSupplier:(id:string,name:string,phone:string,tax:string)=>Promise<void>;
+  onArchiveSupplier:(id:string,reason:string)=>Promise<void>;
+  onPurchaseReturn?:(purchase:PurchaseRecord)=>void;
   onShowToast: (m: string, t: 'success' | 'error') => void;
   user: UserType;
 }
 
 const Purchases: React.FC<PurchasesProps> = ({
   products, suppliers, purchases, payments = [],
-  onAddSupplier, onAddPurchase, onAddProduct, onAddSupplierPayment, onShowToast, user
+  onAddSupplier, onAddPurchase, onAddProduct, onAddSupplierPayment, onShowToast, user,canManageSuppliers,canPay,onEditSupplier,onArchiveSupplier,onPurchaseReturn
 }) => {
   const [activeView, setActiveView] = useState<'purchases' | 'suppliers'>('purchases');
   const [viewingSupplierId, setViewingSupplierId] = useState<string | null>(null);
@@ -47,11 +52,16 @@ const Purchases: React.FC<PurchasesProps> = ({
   // Payment Form
   const [payAmount, setPayAmount] = useState(0);
   const [payNotes, setPayNotes] = useState('');
+  const [payPurchase,setPayPurchase]=useState('');
+  const [editingSupplier,setEditingSupplier]=useState<string|null>(null);
+  const [saving,setSaving]=useState(false);
+  const pending=useRef<{signature:string;key:string}|null>(null);
+  const requestKey=(operation:string,payload:unknown)=>{const signature=JSON.stringify([operation,payload]);if(pending.current?.signature!==signature)pending.current={signature,key:crypto.randomUUID()};return pending.current.key;};
 
   // Purchase Form
   const [supplierInvoiceNumber, setSupplierInvoiceNumber] = useState('');
   const [purchaseNotes, setPurchaseNotes] = useState('');
-  const [paymentStatus, setPaymentStatus] = useState<'cash' | 'credit'>('cash');
+  const [paymentStatus, setPaymentStatus] = useState<'cash' | 'credit'>(canPay?'cash':'credit');
   const [paidAmountInPurchase, setPaidAmountInPurchase] = useState(0);
 
   const [cart, setCart] = useState<PurchaseItem[]>([]);
@@ -86,7 +96,7 @@ const Purchases: React.FC<PurchasesProps> = ({
         code: added.code,
         name: added.name,
         description: added.description,
-        wholesalePrice: Number(added.wholesale_price),
+        wholesalePrice: newProd.wholesale,
         retailPrice: Number(added.retail_price),
         stock: Number(added.stock),
         lowStockThreshold: 3
@@ -102,67 +112,42 @@ const Purchases: React.FC<PurchasesProps> = ({
 
   const totalAmount = cart.reduce((acc, i) => acc + i.subtotal, 0);
 
-  const handleSavePurchase = () => {
-    if (!selectedSupId) return onShowToast("يرجى اختيار المورد أولاً", "error");
-    if (cart.length === 0) return onShowToast("السلة فارغة", "error");
-
-    const supplier = suppliers.find(s => s.id === selectedSupId);
-    const now = new Date();
-    const netTotal = totalAmount;
-    const paid = paymentStatus === 'cash' ? netTotal : paidAmountInPurchase;
-    const remaining = netTotal - paid;
-
-    const finalItems = cart.map(item => {
-      const original = products.find(p => p.id === item.productId);
-      if (original) {
-        const meanCost = (original.wholesalePrice + item.costPrice) / 2;
-        return { ...item, costPrice: Number(meanCost.toFixed(2)) };
-      }
-      return item;
-    });
-
-    const record: PurchaseRecord = {
-      id: `PUR-${now.getTime().toString().slice(-6)}`,
-      supplierId: selectedSupId,
-      supplierName: supplier?.name || 'مورد عام',
-      items: finalItems,
-      totalAmount: netTotal,
-      paidAmount: paid,
-      remainingAmount: remaining,
-      paymentStatus: paymentStatus,
-      timestamp: now.getTime(),
-      date: now.toLocaleDateString('ar-EG'),
-      time: now.toLocaleTimeString('ar-EG'),
-      createdBy: user.id,
-      isDeleted: false,
-      notes: purchaseNotes || undefined
-    };
-
-    onAddPurchase(record);
-    onShowToast("تم حفظ فاتورة التوريد وتحديث المخزون (بالوسط الحسابي)", "success");
-    setIsAddOpen(false);
-    setCart([]);
-    setSelectedSupId('');
-    setSupSearch('');
-    setSupplierInvoiceNumber('');
-    setPurchaseNotes('');
-    setPaidAmountInPurchase(0);
-    setPaymentStatus('cash');
-  };
-
-  const handlePaymentSubmit = async () => {
-    if (!viewingSupplierId || !payAmount) return;
+  const handleSavePurchase = async () => {
+    if (saving) return;
+    if (!selectedSupId) return onShowToast('يرجى اختيار المورد أولاً', 'error');
+    if (!cart.length) return onShowToast('السلة فارغة', 'error');
+    const paid=canPay?(paymentStatus==='cash'?totalAmount:paidAmountInPurchase):0;
+    if (paid<0 || paid>totalAmount) return onShowToast('الدفعة لا تتجاوز قيمة الفاتورة.','error');
+    const record:PurchaseRecord={id:'',supplierId:selectedSupId,supplierName:suppliers.find(s=>s.id===selectedSupId)?.name??'',
+      items:cart,totalAmount,paidAmount:paid,remainingAmount:totalAmount-paid,paymentStatus,timestamp:0,date:'',time:'',createdBy:user.id,
+      supplierInvoiceNumber:supplierInvoiceNumber.trim()||undefined,notes:purchaseNotes.trim()||undefined};
+    setSaving(true);
     try {
-      await onAddSupplierPayment(viewingSupplierId, payAmount, null, payNotes);
-      onShowToast("تم تسجيل دفعة السداد وتحديث المديونية", "success");
-      setIsPayOpen(false);
-      setPayAmount(0);
-      setPayNotes('');
-    } catch (e) {
-      onShowToast("فشل تسجيل الدفعة", "error");
-    }
+      await onAddPurchase(record,requestKey('purchase',record));pending.current=null;
+      onShowToast('تم تسجيل التوريد وتحديث رصيد الفرع.','success');setIsAddOpen(false);setCart([]);setSelectedSupId('');setSupSearch('');
+      setSupplierInvoiceNumber('');setPurchaseNotes('');setPaidAmountInPurchase(0);setPaymentStatus(canPay?'cash':'credit');
+    }catch(err){onShowToast(err instanceof Error?err.message:'تعذر حفظ التوريد.','error');}
+    finally{setSaving(false);}
   };
-
+  const handlePaymentSubmit = async () => {
+    if(saving || !viewingSupplierId || !payPurchase || payAmount<=0) return;
+    setSaving(true);
+    try{
+      await onAddSupplierPayment(viewingSupplierId,payAmount,payPurchase,payNotes,requestKey('payment',[viewingSupplierId,payAmount,payPurchase,payNotes]));
+      pending.current=null; onShowToast('تم تسجيل الدفعة وتحديث رصيد المورد.','success');setIsPayOpen(false);setPayPurchase('');setPayAmount(0);setPayNotes('');
+    } catch(err){onShowToast(err instanceof Error?err.message:'تعذر تسجيل الدفعة.','error');}
+    finally{setSaving(false);}
+  };
+  const saveSupplier=async()=>{
+    if(saving||!supName.trim())return;
+    setSaving(true);
+    try{
+      if(editingSupplier)await onEditSupplier(editingSupplier,supName.trim(),supPhone.trim(),supTax.trim());
+      else await onAddSupplier(supName.trim(),supPhone.trim()||undefined,supTax.trim()||undefined);
+      setIsSupOpen(false);setEditingSupplier(null);setSupName('');setSupPhone('');setSupTax('');onShowToast('تم حفظ المورد.','success');
+    }catch(err){onShowToast(err instanceof Error?err.message:'لم يتم حفظ المورد.','error');}
+    finally{setSaving(false);}
+  };
   const currentSupplier = useMemo(() => suppliers.find(s => s.id === viewingSupplierId), [suppliers, viewingSupplierId]);
   const supplierPurchases = useMemo(() => purchases.filter(p => p.supplierId === viewingSupplierId && !p.isDeleted), [purchases, viewingSupplierId]);
   const supplierPaymentsHistory = useMemo(() => payments.filter(p => p.supplierId === viewingSupplierId), [payments, viewingSupplierId]);
@@ -176,7 +161,7 @@ const Purchases: React.FC<PurchasesProps> = ({
             <button onClick={() => setActiveView('suppliers')} className={`flex-1 min-w-[120px] py-3 px-6 rounded-xl text-[10px] font-black transition-all ${activeView === 'suppliers' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-500'}`}>الموردين</button>
           </div>
           <div className="flex gap-3">
-            <button onClick={() => setIsSupOpen(true)} className="px-6 py-3 bg-slate-800 text-white font-black rounded-xl text-[10px] flex items-center gap-2 cursor-pointer"><UserPlus size={16}/> مورد جديد</button>
+            {canManageSuppliers&&<button onClick={() => {setEditingSupplier(null);setSupName('');setSupPhone('');setSupTax('');setIsSupOpen(true);}} className="px-6 py-3 bg-slate-800 text-white font-black rounded-xl text-[10px] flex items-center gap-2 cursor-pointer"><UserPlus size={16}/> مورد جديد</button>}
             <button onClick={() => setIsAddOpen(true)} className="px-8 py-3 bg-indigo-600 text-white font-black rounded-xl text-[10px] flex items-center gap-2 shadow-lg cursor-pointer"><Truck size={16}/> توريد بضاعة</button>
           </div>
         </div>
@@ -209,9 +194,9 @@ const Purchases: React.FC<PurchasesProps> = ({
                  <h3 className="text-xl font-black text-slate-800">{currentSupplier?.name}</h3>
                  <p className="text-[10px] text-slate-400 font-bold uppercase mt-1">كشف حساب تفصيلي للفواتير والمدفوعات</p>
               </div>
-              <button onClick={() => setIsPayOpen(true)} className="px-8 py-3 bg-indigo-600 text-white font-black rounded-xl text-xs flex items-center gap-2 shadow-lg cursor-pointer">
+              <div className="flex gap-2 flex-wrap">{canManageSuppliers&&currentSupplier&&<><button onClick={()=>{setEditingSupplier(currentSupplier.id);setSupName(currentSupplier.name);setSupPhone(currentSupplier.phone??'');setSupTax(currentSupplier.taxNumber??'');setIsSupOpen(true);}} className="rounded-xl border px-4">تعديل المورد</button><button className="rounded-xl border px-4 text-rose-700" onClick={async()=>{const reason=window.prompt('سبب أرشفة المورد');if(!reason?.trim())return;try{await onArchiveSupplier(currentSupplier.id,reason.trim());setViewingSupplierId(null);onShowToast('تمت أرشفة المورد.','success');}catch(err){onShowToast(err instanceof Error?err.message:'تعذرت الأرشفة.','error');}}}>أرشفة المورد</button></>}{canPay&&<button onClick={() => setIsPayOpen(true)} className="px-8 py-3 bg-indigo-600 text-white font-black rounded-xl text-xs flex items-center gap-2 shadow-lg cursor-pointer">
                  <Banknote size={16}/> تسجيل سداد مالي
-              </button>
+              </button>}</div>
            </div>
 
            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -234,6 +219,7 @@ const Purchases: React.FC<PurchasesProps> = ({
                           </div>
                           <div className="flex justify-between items-end pt-2 border-t border-slate-200/50 mt-2">
                              <p className="text-xs font-black text-slate-700">{p.totalAmount.toLocaleString()} ج.م</p>
+                             {onPurchaseReturn&&<button className="rounded-lg border px-2 py-1" onClick={()=>onPurchaseReturn(p)}>مرتجع توريد</button>}
                              {p.notes && <p className="text-[9px] text-slate-400 truncate max-w-[150px]">"{p.notes}"</p>}
                           </div>
                        </div>
@@ -324,7 +310,7 @@ const Purchases: React.FC<PurchasesProps> = ({
                              {suppliers.filter(s => s.name.toLowerCase().includes(supSearch.toLowerCase())).slice(0, 3).map(s => (
                                <button key={s.id} onClick={() => {setSelectedSupId(s.id); setSupSearch(s.name); setShowSupDrop(false);}} className="w-full p-2.5 text-right hover:bg-indigo-50 text-[10px] font-black border-b">{s.name}</button>
                              ))}
-                             {supSearch && !suppliers.some(s=>s.name === supSearch) && (<button onClick={() => { setIsSupOpen(true); setSupName(supSearch); setShowSupDrop(false); }} className="w-full p-2.5 text-indigo-600 font-black text-[10px] hover:bg-indigo-50 flex items-center justify-center gap-2"><UserPlus size={12}/> إضافة كمورد جديد</button>)}
+                             {supSearch && !suppliers.some(s=>s.name === supSearch) && (<button onClick={() => { setIsSupOpen(true); setSupName(supSearch); setShowSupDrop(false); }} className="w-full p-2.5 text-indigo-600 font-black text-[10px] hover:bg-indigo-50 flex items-center justify-center gap-2"><UserPlus size={12}/> إضافة كمورد جديد</button>})}
                           </div>
                         )}
                       </div>
@@ -450,7 +436,7 @@ const Purchases: React.FC<PurchasesProps> = ({
                       <h4 className="text-xl font-black text-slate-900">{cart.length} <span className="text-[10px]">صنف</span></h4>
                    </div>
                 </div>
-                <button onClick={handleSavePurchase} disabled={cart.length === 0 || !selectedSupId} className="w-full md:w-auto px-10 py-3.5 bg-indigo-600 text-white font-black rounded-xl shadow-lg flex items-center justify-center gap-3 hover:bg-indigo-700 transition-all disabled:opacity-50 active:scale-95">
+                <button onClick={handleSavePurchase} disabled={saving || cart.length === 0 || !selectedSupId} className="w-full md:w-auto px-10 py-3.5 bg-indigo-600 text-white font-black rounded-xl shadow-lg flex items-center justify-center gap-3 hover:bg-indigo-700 transition-all disabled:opacity-50 active:scale-95">
                   <Save size={18}/> اعتماد السند
                 </button>
              </div>
@@ -489,6 +475,7 @@ const Purchases: React.FC<PurchasesProps> = ({
                  <button onClick={() => setIsPayOpen(false)}><X/></button>
               </div>
               <div className="p-8 space-y-4">
+                 <label className="space-y-1.5 block">فاتورة التوريد<select className="w-full rounded-xl border p-2" aria-label="فاتورة السداد" value={payPurchase} onChange={e=>setPayPurchase(e.target.value)}><option value="">اختار فاتورة</option>{supplierPurchases.filter(p=>p.remainingAmount>0).map(p=><option key={p.id} value={p.id}>{p.id} · متبقي {p.remainingAmount} ج.م</option>)}</select></label>
                  <div className="space-y-1.5">
                     <label className="text-[10px] font-black text-slate-400 uppercase">المبلغ المسدد</label>
                     <input type="number" autoFocus className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-black text-sm" value={payAmount || ''} onChange={e => setPayAmount(Number(e.target.value))} />
@@ -500,7 +487,7 @@ const Purchases: React.FC<PurchasesProps> = ({
               </div>
               <div className="p-6 bg-slate-50 border-t flex gap-4">
                  <button onClick={() => setIsPayOpen(false)} className="flex-1 py-4 bg-white text-slate-500 font-black rounded-xl text-xs">إلغاء</button>
-                 <button onClick={handlePaymentSubmit} className="flex-[1.5] py-4 bg-indigo-600 text-white font-black rounded-xl text-xs">تأكيد الدفع</button>
+                 <button disabled={saving||!payPurchase} onClick={handlePaymentSubmit} className="flex-[1.5] py-4 bg-indigo-600 text-white font-black rounded-xl text-xs">تأكيد الدفع</button>
               </div>
            </div>
         </div>
@@ -509,13 +496,13 @@ const Purchases: React.FC<PurchasesProps> = ({
       {isSupOpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[1300] flex items-center justify-center p-4">
           <div className="bg-white rounded-[2.5rem] w-full max-w-sm shadow-2xl overflow-hidden border border-slate-100">
-            <div className="p-6 bg-slate-800 text-white flex justify-between items-center shrink-0"><h3 className="font-black text-sm flex items-center gap-2"><UserPlus size={20}/> تسجيل مورد جديد</h3><button onClick={() => setIsSupOpen(false)} className="p-2 hover:bg-white/10 rounded-xl"><X size={24}/></button></div>
+            <div className="p-6 bg-slate-800 text-white flex justify-between items-center shrink-0"><h3 className="font-black text-sm flex items-center gap-2"><UserPlus size={20}/> {editingSupplier?'تعديل المورد':'تسجيل مورد جديد'}</h3><button onClick={() => setIsSupOpen(false)} className="p-2 hover:bg-white/10 rounded-xl"><X size={24}/></button></div>
             <div className="p-8 space-y-4">
                <div className="space-y-1.5"><label className="text-[10px] font-black text-slate-400 uppercase mr-1">اسم المورد / الشركة</label><input type="text" className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-xs" value={supName} onChange={e=>setSupName(e.target.value)}/></div>
                <div className="space-y-1.5"><label className="text-[10px] font-black text-slate-400 uppercase mr-1">رقم الهاتف</label><input type="text" className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-xs" value={supPhone} onChange={e=>setSupPhone(e.target.value)}/></div>
                <div className="space-y-1.5"><label className="text-[10px] font-black text-slate-400 uppercase mr-1">الرقم الضريبي</label><input type="text" className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-xs" value={supTax} onChange={e=>setSupTax(e.target.value)} placeholder="000-000-000"/></div>
             </div>
-            <div className="p-6 bg-slate-50 border-t flex gap-4 shrink-0"><button onClick={()=>setIsSupOpen(false)} className="flex-1 py-4 bg-white border border-slate-200 text-slate-500 font-black rounded-xl text-xs">إلغاء</button><button onClick={async () => { await onAddSupplier(supName, supPhone, supTax); setIsSupOpen(false); setSupName(''); setSupPhone(''); setSupTax(''); }} className="flex-[2] py-4 bg-indigo-600 text-white font-black rounded-xl shadow-xl text-xs">تثبيت المورد</button></div>
+            <div className="p-6 bg-slate-50 border-t flex gap-4 shrink-0"><button onClick={()=>setIsSupOpen(false)} className="flex-1 py-4 bg-white border border-slate-200 text-slate-500 font-black rounded-xl text-xs">إلغاء</button><button disabled={saving} onClick={saveSupplier} className="flex-[2] py-4 bg-indigo-600 text-white rounded-xl text-xs font-black">حفظ المورد</button></div>
           </div>
         </div>
       )}

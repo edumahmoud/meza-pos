@@ -15,7 +15,9 @@ class ProcurementController extends Controller
         $filters=$request->validate(['supplier_id'=>'nullable|uuid','page'=>'nullable|integer|min:1']);
         if(!empty($filters['supplier_id']))$query->where('supplier_id',$filters['supplier_id']);
         $page=$query->paginate(50); $rows=$page->getCollection()->map(function($r){$r->items=json_decode($r->items,true,512,JSON_THROW_ON_ERROR);return $r;});
-        return ['purchases'=>$rows,'page'=>$page->currentPage(),'lastPage'=>$page->lastPage(),'canReceive'=>true,'canPay'=>$actor->hasAnyRole(Purchases::PAYERS)];
+        $ids=$rows->pluck('id');
+        $payments=DB::table('supplier_payments')->whereIn('purchase_id',$ids)->orderByDesc('timestamp')->limit(250)->get();
+        return ['purchases'=>$rows,'payments'=>$payments,'page'=>$page->currentPage(),'lastPage'=>$page->lastPage(),'canReceive'=>true,'canPay'=>$actor->hasAnyRole(Purchases::PAYERS)];
     }
     public function receive(Request $request): array {
         $data=$request->validate(['supplier_id'=>'required|uuid','items'=>'required|array|min:1|max:100','items.*.productId'=>'required|uuid|distinct',
