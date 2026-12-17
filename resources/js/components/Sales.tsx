@@ -131,7 +131,7 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
     const invoice: Invoice = {
       id: '',
       items: cart, totalBeforeDiscount: subtotal,
-      discountValue: actualDiscount,
+      discountValue,
       discountType, netTotal: Math.max(0, subtotal - actualDiscount),
       date: now.toLocaleDateString('ar-EG'), time: now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
       timestamp: now.getTime(), customerName: customerName || undefined, customerPhone: customerPhone || undefined,

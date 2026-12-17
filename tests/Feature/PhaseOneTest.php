@@ -76,6 +76,7 @@ class PhaseOneTest extends TestCase
         $this->assertSame(5.0,$this->stock($this->a));
         $complete=$this->cart()+['draft_id'=>$id];
         $this->postJson('/api/sales',$complete)->assertOk()->assertJsonPath('invoice.id',$id)->assertJsonPath('invoice.status','completed');
+        $this->postJson('/api/sales',$draft)->assertOk()->assertJsonPath('invoice.id',$id);
         $this->assertSame(3.0,$this->stock($this->a));$this->assertDatabaseCount('sales_invoices',1);
     }
     public function test_return_restocks_once_accounts_for_discount_and_blocks_cross_branch(): void

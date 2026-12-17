@@ -21,8 +21,8 @@ class Sales
         return DB::transaction(function () use ($user,$input) {
             // Serialize submissions from this cashier, then lock product rows in stable order.
             DB::table('users')->where('id',$user->id)->lockForUpdate()->first();
-            $old = DB::table('sales_invoices')->where('created_by',$user->id)->where('request_key',$input['request_key'])->first();
-            if ($old) return $old;
+            $old = DB::table('checkout_requests')->where(['user_id'=>$user->id,'request_key'=>$input['request_key']])->value('result');
+            if ($old) return json_decode($old,false,512,JSON_THROW_ON_ERROR);
             $isDraft = $input['status'] === 'open';
             if ($isDraft) abort_unless(DB::table('system_settings')->where('id',1)->value('allow_invoice_suspension'),403);
             $draft = null;
@@ -59,7 +59,9 @@ class Sales
                 'timestamp'=>now()->getTimestampMs(),'request_key'=>$input['request_key']];
             if ($draft) DB::table('sales_invoices')->where('id',$id)->update($values);
             else DB::table('sales_invoices')->insert(['id'=>$id]+$values);
-            return DB::table('sales_invoices')->where('id',$id)->first();
+            $saved=DB::table('sales_invoices')->where('id',$id)->first();
+            DB::table('checkout_requests')->insert(['user_id'=>$user->id,'request_key'=>$input['request_key'],'invoice_id'=>$id,'result'=>json_encode($saved,JSON_THROW_ON_ERROR)]);
+            return $saved;
         },3);
     }
 

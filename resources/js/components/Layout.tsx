@@ -23,7 +23,7 @@ interface LayoutProps {
   enabledViews?: ViewType[];
 }
 
-const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, children, toast, onCloseToast, user, onLogout, settings, onProductClick }) => {
+const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, children, toast, onCloseToast, user, onLogout, settings, onProductClick, enabledViews }) => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);

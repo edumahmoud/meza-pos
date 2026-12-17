@@ -108,6 +108,26 @@ const Returns: React.FC<ReturnsProps> = ({ invoices, returns, onAddReturn, onDel
         <button onClick={handleSearchInvoice} className="px-8 py-3 bg-indigo-600 text-white font-black rounded-xl text-xs flex items-center gap-3">بحث<ArrowRight size={18} /></button>
       </div>
 
+      {selectedInvoice && <section className="bg-white rounded-[2rem] border border-slate-100 p-6 space-y-5" aria-label="أصناف المرتجع">
+        <div className="flex justify-between items-start gap-4">
+          <div><h2 className="font-black text-slate-800">أصناف الفاتورة</h2><p className="text-xs text-slate-500 mt-1" dir="ltr">{selectedInvoice.id}</p></div>
+          <button className="text-slate-500 hover:text-slate-900 px-4 py-2" onClick={()=>setSelectedInvoice(null)}>إلغاء</button>
+        </div>
+        <div className="divide-y">{selectedInvoice.items.map(item=>{
+          const returned=returns.filter(r=>!r.isDeleted&&r.invoiceId===selectedInvoice.id).flatMap(r=>r.items)
+            .filter(i=>i.productId===item.productId).reduce((sum,line)=>sum+line.quantity,0);
+          const available=Math.max(0,item.quantity-returned);
+          return <label key={item.productId} className="flex justify-between items-center gap-4 py-3">
+            <span className="font-bold">{item.name}<span className="text-xs text-slate-500 block">متاح للإرجاع: {available}</span></span>
+            <input type="number" aria-label={`كمية المرتجع: ${item.name}`} className="w-20 text-center bg-slate-50 rounded-xl px-2 py-2"
+              min={0} max={available} step={1} disabled={saving||!available} value={returnItems[item.productId]??0}
+              onChange={e=>setReturnItems({...returnItems,[item.productId]:Math.min(available,Math.max(0,Math.floor(Number(e.target.value)||0)))})}/>
+          </label>;
+        })}</div>
+        <p className="text-xs text-slate-500">النظام بيحسب مبلغ المرتجع بعد خصم الفاتورة.</p>
+        <button disabled={saving} onClick={()=>void processReturn()} className="px-8 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs disabled:opacity-60">{saving?'جاري تسجيل المرتجع':'تسجيل المرتجع'}</button>
+      </section>}
+
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
         <div className="p-8 border-b bg-slate-50/30 flex items-center gap-4"><History size={20} className="text-rose-500" /><h3 className="text-lg font-black text-slate-800">سجل مرتجعات ميزة النشط</h3></div>
         <div className="overflow-x-auto">
