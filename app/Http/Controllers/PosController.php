@@ -22,7 +22,7 @@ class PosController extends Controller
     private function invoice(object $row, bool $canCost): array
     {
         $items=json_decode($row->items,true,512,JSON_THROW_ON_ERROR);
-        if (!$canCost) $items=array_map(fn($item)=>array_merge($item,['wholesalePriceAtSale'=>0]),$items);
+        if (!$canCost) $items=array_map(fn($item)=>array_merge($item,['wholesalePriceAtSale'=>0,'costCents'=>0]),$items);
         return ['id'=>$row->id,'items'=>$items,'totalBeforeDiscount'=>(float)$row->total_before_discount,'discountValue'=>(float)$row->discount_value,
             'discountType'=>$row->discount_type,'netTotal'=>(float)$row->net_total,'customerName'=>$row->customer_name,'customerPhone'=>$row->customer_phone,
             'notes'=>$row->notes,'status'=>$row->status,'createdBy'=>$row->created_by,'creatorUsername'=>$row->creator_username,'branchId'=>$row->branch_id,
@@ -32,7 +32,7 @@ class PosController extends Controller
     private function refundRow(object $row, bool $canCost): array
     {
         $items=json_decode($row->items,true,512,JSON_THROW_ON_ERROR);
-        if (!$canCost) $items=array_map(fn($item)=>array_merge($item,['wholesalePriceAtSale'=>0]),$items);
+        if (!$canCost) $items=array_map(fn($item)=>array_merge($item,['wholesalePriceAtSale'=>0,'costCents'=>0]),$items);
         return ['id'=>$row->id,'invoiceId'=>$row->invoice_id,'items'=>$items,'totalRefund'=>(float)$row->total_refund,
             'createdBy'=>$row->created_by,'branchId'=>$row->branch_id,'timestamp'=>(int)$row->timestamp,'isDeleted'=>(bool)$row->is_deleted];
     }
@@ -53,10 +53,10 @@ class PosController extends Controller
         $products=[]; $invoices=[]; $returns=[];
         $settings=$this->settings();
         if ($branchAccess && ($saleRole || $canCost)) {
-            $stock=DB::table('branch_stocks')->where('branch_id',$u->branch_id)->pluck('quantity','product_id');
+            $stock=DB::table('branch_stocks')->where('branch_id',$u->branch_id)->get()->keyBy('product_id');
             $products=DB::table('products')->where('is_deleted',false)->orderBy('name')->limit(1000)->get()->map(fn($p)=>[
-                'id'=>$p->id,'code'=>$p->code,'name'=>$p->name,'description'=>$p->description,'wholesalePrice'=>$canCost?(float)$p->wholesale_price:0,
-                'retailPrice'=>(float)$p->retail_price,'stock'=>(float)($stock[$p->id]??0),'lowStockThreshold'=>(int)$p->low_stock_threshold,
+                'id'=>$p->id,'code'=>$p->code,'name'=>$p->name,'description'=>$p->description,'wholesalePrice'=>$canCost&&($stock->get($p->id)?->quantity??0)>0?round($stock->get($p->id)->value_cents/$stock->get($p->id)->quantity/100,4):0,
+                'retailPrice'=>(float)$p->retail_price,'stock'=>(float)($stock->get($p->id)?->quantity??0),'lowStockThreshold'=>(int)$p->low_stock_threshold,
             ]);
         }
         if ($branchAccess && $saleRole) {

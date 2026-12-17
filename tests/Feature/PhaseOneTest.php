@@ -23,7 +23,7 @@ class PhaseOneTest extends TestCase
         $this->a=(string)Str::uuid();$this->b=(string)Str::uuid();$this->sku=(string)Str::uuid();
         DB::table('branches')->insert([['id'=>$this->a,'name'=>'Test branch A'],['id'=>$this->b,'name'=>'Test branch B']]);
         DB::table('products')->insert(['id'=>$this->sku,'code'=>'LOCAL-TEST-SKU','name'=>'Synthetic test product','retail_price'=>30,'wholesale_price'=>10]);
-        DB::table('branch_stocks')->insert([['branch_id'=>$this->a,'product_id'=>$this->sku,'quantity'=>5],['branch_id'=>$this->b,'product_id'=>$this->sku,'quantity'=>10]]);
+        DB::table('branch_stocks')->insert([['branch_id'=>$this->a,'product_id'=>$this->sku,'quantity'=>5,'value_cents'=>5000],['branch_id'=>$this->b,'product_id'=>$this->sku,'quantity'=>10,'value_cents'=>10000]]);
     }
     private function user(string $role,string $branch,bool $reset=false): User
     {
@@ -99,7 +99,9 @@ class PhaseOneTest extends TestCase
         $service=app(Purchases::class);
         $id=$service->receive($manager,$supplier,[['productId'=>$this->sku,'quantity'=>5,'costPrice'=>20]],3000);
         $this->assertSame(10.0,$this->stock($this->a));
-        $this->assertEquals(12.5,DB::table('products')->where('id',$this->sku)->value('wholesale_price'));
+        $this->assertEquals(15000,DB::table('branch_stocks')->where(['product_id'=>$this->sku,'branch_id'=>$this->a])->value('value_cents'));
+        $this->assertEquals(10000,DB::table('branch_stocks')->where(['product_id'=>$this->sku,'branch_id'=>$this->b])->value('value_cents'));
+        $this->assertEquals(-3000,DB::table('cash_movements')->where('document_id',$id)->value('delta_cents'));
         $service->pay($manager,$supplier,$id,2000);
         $this->assertEquals(50,DB::table('suppliers')->where('id',$supplier)->value('total_debt'));
         $this->assertEquals(50,DB::table('purchase_records')->where('id',$id)->value('remaining_amount'));

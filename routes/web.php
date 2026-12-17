@@ -1,6 +1,7 @@
 <?php
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\ProcurementController;
 use App\Http\Controllers\SessionController;
 use Illuminate\Support\Facades\Route;
 Route::view('/', 'meeza');
@@ -18,6 +19,9 @@ Route::prefix('api')->middleware(\App\Http\Middleware\NoStore::class)->group(fun
         Route::post('products',[CatalogController::class,'createProduct']);
         Route::patch('products/{id}',[CatalogController::class,'changeProduct'])->whereUuid('id');
         Route::delete('products/{id}',[CatalogController::class,'archiveProduct'])->whereUuid('id');
+        Route::get('purchases',[ProcurementController::class,'index']);
+        Route::post('purchases',[ProcurementController::class,'receive']);
+        Route::post('purchases/{id}/payments',[ProcurementController::class,'pay']);
         Route::get('pos',[PosController::class,'bootstrap']);
         Route::post('sales',[PosController::class,'checkout']);
         Route::post('returns',[PosController::class,'refund']);
