@@ -24,4 +24,7 @@ if [ -n "${MEEZA_BOOTSTRAP_USERNAME:-}" ] && [ -n "${MEEZA_BOOTSTRAP_PASSWORD:-}
   php artisan meeza:bootstrap-owner
 fi
 unset MEEZA_BOOTSTRAP_PASSWORD
+if [ -n "${MEEZA_RESET_PASSWORD:-}" ]; then
+  php artisan meeza:reset-owner
+fi
 exec apache2-foreground

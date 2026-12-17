@@ -24,3 +24,16 @@ Artisan::command('meeza:bootstrap-owner', function (): int {
     $this->info('Owner created. The temporary password must be changed on first login.');
     return 0;
 })->purpose('Create the first owner of an empty database only');
+
+Artisan::command('meeza:reset-owner', function (): int {
+    $name=getenv('MEEZA_RESET_OWNER') ?: '';
+    $password=getenv('MEEZA_RESET_PASSWORD') ?: '';
+    if (!preg_match('/^[a-z0-9._-]{3,60}$/',$name)) { $this->error('Set MEEZA_RESET_OWNER.'); return 1; }
+    if (strlen($password)<12) { $this->error('Set MEEZA_RESET_PASSWORD with at least 12 characters.'); return 1; }
+    $user=User::query()->where('username',$name)->where('is_deleted',false)->first();
+    if (!$user) { $this->error('No such active user.'); return 1; }
+    $user->forceFill(['password'=>$password,'password_reset_required'=>true])->save();
+    DB::table('sessions')->where('user_id',$user->id)->delete();
+    $this->info('Owner password reset; the user must choose a new password at first sign-in.');
+    return 0;
+})->purpose('One-off owner password reset driven by deployment environment variables');
