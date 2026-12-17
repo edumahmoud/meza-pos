@@ -15,3 +15,8 @@ Run `php artisan test`. For the MySQL variant run with `DB_CONNECTION=mysql` and
 ## Hosting
 
 Deploy the Dockerfile as a Render Free web service if appropriate for evaluation. Free plans can sleep and may throttle; do not treat this as an always-on production POS. Connect a dedicated external MySQL-compatible database using TLS and the provider's CA, with `DB_*` configured in the hosting dashboard. Use `APP_DEBUG=false`, `APP_ENV=production`, `SESSION_SECURE_COOKIE=true`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `LOG_CHANNEL=stderr`, and a persistent Laravel `APP_KEY` or generated `APP_KEY_SEED`. No credentials belong in Git. Seed and migrate on startup. If provisioning via `MEEZA_BOOTSTRAP_PASSWORD`, remove that variable immediately after the owner is created, and change the first-use password. Back up the database before later migrations.
+
+
+### Railway option
+
+`railway.json` uses the same Dockerfile and `/up` health check; PHP listens on Railway's `PORT`. On Railway use the Free plan only if it allows access to the external MySQL TLS endpoint. Set `APP_URL` to the public URL, or let the entrypoint use `RAILWAY_PUBLIC_DOMAIN`. Never upgrade the plan to work around free limits. Use only a dedicated database and never provision a replica owner in an existing user database.
