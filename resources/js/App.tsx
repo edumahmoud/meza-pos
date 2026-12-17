@@ -9,6 +9,9 @@ import Settings from './components/Settings';
 import UserProfile from './components/UserProfile';
 import ProcurementPanel from './components/ProcurementPanel';
 import LedgerPanel from './components/LedgerPanel';
+import StaffPanel from './components/StaffPanel';
+import ReportsPanel from './components/ReportsPanel';
+import ArchivePanel from './components/ArchivePanel';
 import {api,hydrateDates} from './api';
 import {User,ViewType,Product,Invoice,ReturnRecord,SystemSettings} from './types';
 
@@ -61,6 +64,9 @@ export default function App(){
     {currentView==='sales'&&<Sales products={pos.products} invoices={pos.invoices} onSaveInvoice={sale} onGoToView={changeView} onShowToast={notify} user={user} settings={pos.settings} canSell={pos.canSell}/>}
     {currentView==='returns'&&<Returns invoices={pos.invoices} returns={pos.returns} onAddReturn={refund} onDeleteReturn={()=>notify('حذف المرتجعات غير متاح.','error')} onShowToast={notify} user={user} canReturn={pos.canReturn}/>}
     {currentView==='treasury'&&<LedgerPanel notify={notify}/>}
+    {currentView==='staff'&&<StaffPanel user={user} notify={notify}/>}
+    {currentView==='reports'&&<ReportsPanel/>}
+    {currentView==='archive'&&<ArchivePanel/>}
     {currentView==='purchases'&&<ProcurementPanel products={pos.products} user={user} notify={notify} onInventoryChanged={refresh}/>}
     {currentView==='inventory'&&<Inventory products={pos.products}
       onCreateProduct={canManageCatalog?async(data)=>{await api('products','POST',data);await refresh();}:undefined}
