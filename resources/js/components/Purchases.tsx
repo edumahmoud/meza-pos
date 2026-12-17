@@ -310,7 +310,7 @@ const Purchases: React.FC<PurchasesProps> = ({
                              {suppliers.filter(s => s.name.toLowerCase().includes(supSearch.toLowerCase())).slice(0, 3).map(s => (
                                <button key={s.id} onClick={() => {setSelectedSupId(s.id); setSupSearch(s.name); setShowSupDrop(false);}} className="w-full p-2.5 text-right hover:bg-indigo-50 text-[10px] font-black border-b">{s.name}</button>
                              ))}
-                             {supSearch && !suppliers.some(s=>s.name === supSearch) && (<button onClick={() => { setIsSupOpen(true); setSupName(supSearch); setShowSupDrop(false); }} className="w-full p-2.5 text-indigo-600 font-black text-[10px] hover:bg-indigo-50 flex items-center justify-center gap-2"><UserPlus size={12}/> إضافة كمورد جديد</button>})}
+                             {canManageSuppliers && supSearch && !suppliers.some(s=>s.name === supSearch) && (<button onClick={() => { setIsSupOpen(true); setSupName(supSearch); setShowSupDrop(false); }} className="w-full p-2.5 text-indigo-600 font-black text-[10px] hover:bg-indigo-50 flex items-center justify-center gap-2"><UserPlus size={12}/> إضافة كمورد جديد</button>)}
                           </div>
                         )}
                       </div>

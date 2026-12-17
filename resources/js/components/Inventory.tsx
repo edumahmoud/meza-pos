@@ -372,7 +372,7 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
                 <textarea autoFocus className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none font-bold text-xs h-28" placeholder="سبب الحذف..." value={confirmDelete.reason} onChange={e => setConfirmDelete({...confirmDelete, reason: e.target.value})} />
                 <div className="flex gap-3">
                   <button onClick={() => setConfirmDelete(null)} className="flex-1 py-4 bg-slate-100 text-slate-500 font-black rounded-xl text-xs">تراجع</button>
-                  <button disabled={busy} onClick={handleDeleteSubmit} disabled={!confirmDelete.reason.trim()} className="flex-[2] py-4 bg-rose-600 text-white font-black rounded-xl shadow-xl text-xs disabled:opacity-50">أرشفة وحذف</button>
+                  <button onClick={handleDeleteSubmit} disabled={busy||!confirmDelete.reason.trim()} className="flex-[2] py-4 bg-rose-600 text-white font-black rounded-xl shadow-xl text-xs disabled:opacity-50">أرشفة وحذف</button>
                 </div>
              </div>
           </div>
