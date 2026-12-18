@@ -28,17 +28,17 @@ const Login: React.FC<LoginProps> = ({ onLogin, onResetRequired }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-['Cairo']" dir="rtl">
-      <div className="w-full max-w-lg bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100">
-        <div className="bg-indigo-600 p-10 text-center text-white relative">
-          <div className="w-20 h-20 bg-white/20 rounded-3xl flex items-center justify-center mx-auto mb-6 backdrop-blur-md shadow-inner">
+    <div className="min-h-[100dvh] bg-slate-50 flex items-stretch md:items-center justify-center p-0 md:p-4 font-['Cairo']" dir="rtl">
+      <div className="w-full max-w-lg bg-white md:rounded-[2.5rem] md:shadow-2xl overflow-hidden md:border border-slate-100 flex flex-col md:block">
+        <div className="bg-indigo-600 px-6 py-8 md:p-10 text-center text-white relative flex-1 flex flex-col items-center justify-center md:block">
+          <div className="w-16 h-16 md:w-20 md:h-20 bg-white/20 rounded-3xl flex items-center justify-center mx-auto mb-4 md:mb-6 backdrop-blur-md shadow-inner">
             <ShieldCheck size={48} className="text-white" />
           </div>
-          <h1 className="text-3xl font-black mb-2">ميزة POS</h1>
+          <h1 className="text-2xl md:text-3xl font-black mb-1 md:mb-2">ميزة POS</h1>
           <p className="text-indigo-100 text-sm font-bold opacity-80">نظام الإدارة المتكامل للسحابة</p>
         </div>
 
-        <form onSubmit={handleLogin} className="p-8 space-y-6">
+        <form onSubmit={handleLogin} className="p-5 md:p-8 space-y-4 md:space-y-6">
           {error && (
             <div className="bg-rose-50 text-rose-600 p-4 rounded-2xl flex items-center gap-3 text-xs font-black border border-rose-100 animate-in">
               <AlertCircle size={18} />
@@ -81,7 +81,7 @@ const Login: React.FC<LoginProps> = ({ onLogin, onResetRequired }) => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-5 bg-indigo-600 text-white font-black rounded-2xl shadow-xl shadow-indigo-200 hover:bg-indigo-700 active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+            className="w-full py-4 md:py-5 bg-indigo-600 text-white font-black rounded-2xl shadow-xl shadow-indigo-200 hover:bg-indigo-700 active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
           >
             {isLoading ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> : <LogIn size={20} />}
             دخول للنظام

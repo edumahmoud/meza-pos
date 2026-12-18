@@ -2,6 +2,7 @@ import React,{useCallback,useEffect,useState} from 'react';
 import {BarChart3} from 'lucide-react';
 import {api} from '../api';
 import {moneyFromCents as money} from '../format';
+import Amount from './Amount';
 type Row={branchId:string;branchName:string;netSalesCents:number;saleReturnsCents:number;costOfGoodsCents:number;grossProfitCents:number;expensesCents:number;supplierReturnsCents:number;netCashCents:number;stockValueCents:number};
 type Data={branches:Row[];totals:Record<string,number>;from:string|null;to:string|null};
 export default function ReportsPanel(){
@@ -17,29 +18,29 @@ export default function ReportsPanel(){
    <label className="text-xs font-bold">إلى<input type="date" className="block border rounded-xl p-2" value={to} onChange={e=>setTo(e.target.value)}/></label></div>
   </header>
   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-   <div className="bg-white border rounded-[2rem] p-5">صافي المبيعات<strong className="block text-xl mt-1">{money(data.totals.netSalesCents)}</strong></div>
-   <div className="bg-emerald-50 border rounded-[2rem] p-5">الربح الإجمالي<strong className="block text-xl mt-1">{money(data.totals.grossProfitCents)}</strong></div>
-   <div className="bg-white border rounded-[2rem] p-5">المصروفات<strong className="block text-xl mt-1">{money(data.totals.expensesCents)}</strong></div>
-   <div className="bg-indigo-950 text-white rounded-[2rem] p-5">صافي النقد<strong className="block text-xl mt-1">{money(data.totals.netCashCents)}</strong></div>
+   <div className="bg-white border rounded-[2rem] p-5">صافي المبيعات<strong className="block text-lg md:text-xl mt-1"><Amount cents value={data.totals.netSalesCents}/></strong></div>
+   <div className="bg-emerald-50 border rounded-[2rem] p-5">الربح الإجمالي<strong className="block text-lg md:text-xl mt-1"><Amount cents value={data.totals.grossProfitCents}/></strong></div>
+   <div className="bg-white border rounded-[2rem] p-5">المصروفات<strong className="block text-lg md:text-xl mt-1"><Amount cents value={data.totals.expensesCents}/></strong></div>
+   <div className="bg-indigo-950 text-white rounded-[2rem] p-5">صافي النقد<strong className="block text-lg md:text-xl mt-1"><Amount cents value={data.totals.netCashCents}/></strong></div>
   </div>
   <section className="md:hidden space-y-3">{data.branches.map(b=><div key={b.branchId} className="bg-white border rounded-2xl p-4 space-y-2">
     <p className="font-black">{b.branchName}</p>
     <div className="grid grid-cols-2 gap-2 text-xs">
-      <span className="text-slate-500">صافي المبيعات</span><span className="font-black text-left">{money(b.netSalesCents)}</span>
-      <span className="text-slate-500">مرتجع بيع</span><span className="font-black text-left">{money(b.saleReturnsCents)}</span>
-      <span className="text-slate-500">تكلفة المبيعات</span><span className="font-black text-left">{money(b.costOfGoodsCents)}</span>
+      <span className="text-slate-500">صافي المبيعات</span><span className="font-black text-left"><Amount cents value={b.netSalesCents}/></span>
+      <span className="text-slate-500">مرتجع بيع</span><span className="font-black text-left"><Amount cents value={b.saleReturnsCents}/></span>
+      <span className="text-slate-500">تكلفة المبيعات</span><span className="font-black text-left"><Amount cents value={b.costOfGoodsCents}/></span>
       <span className="text-slate-500">ربح إجمالي</span><span className="font-black text-left text-emerald-700">{money(b.grossProfitCents)}</span>
-      <span className="text-slate-500">مصروفات</span><span className="font-black text-left">{money(b.expensesCents)}</span>
-      <span className="text-slate-500">مرتجع توريد</span><span className="font-black text-left">{money(b.supplierReturnsCents)}</span>
-      <span className="text-slate-500">صافي النقد</span><span className="font-black text-left">{money(b.netCashCents)}</span>
-      <span className="text-slate-500">قيمة المخزون</span><span className="font-black text-left">{money(b.stockValueCents)}</span>
+      <span className="text-slate-500">مصروفات</span><span className="font-black text-left"><Amount cents value={b.expensesCents}/></span>
+      <span className="text-slate-500">مرتجع توريد</span><span className="font-black text-left"><Amount cents value={b.supplierReturnsCents}/></span>
+      <span className="text-slate-500">صافي النقد</span><span className="font-black text-left"><Amount cents value={b.netCashCents}/></span>
+      <span className="text-slate-500">قيمة المخزون</span><span className="font-black text-left"><Amount cents value={b.stockValueCents}/></span>
     </div></div>)}</section>
   <section className="hidden md:block bg-white border rounded-[2rem] overflow-x-auto"><table className="w-full text-right min-w-[860px]">
    <thead className="bg-slate-50"><tr>{['الفرع','صافي المبيعات','مرتجع بيع','تكلفة المبيعات','ربح إجمالي','مصروفات','مرتجع توريد','صافي النقد','قيمة المخزون'].map(h=><th key={h} className="p-3 text-xs">{h}</th>)}</tr></thead>
    <tbody>{data.branches.map(b=><tr key={b.branchId} className="border-t text-sm"><td className="p-3 font-black">{b.branchName}</td>
-    <td className="p-3">{money(b.netSalesCents)}</td><td className="p-3">{money(b.saleReturnsCents)}</td><td className="p-3">{money(b.costOfGoodsCents)}</td>
-    <td className="p-3 font-black text-emerald-700">{money(b.grossProfitCents)}</td><td className="p-3">{money(b.expensesCents)}</td>
-    <td className="p-3">{money(b.supplierReturnsCents)}</td><td className="p-3">{money(b.netCashCents)}</td><td className="p-3">{money(b.stockValueCents)}</td></tr>)}</tbody>
+    <td className="p-3"><Amount cents value={b.netSalesCents}/></td><td className="p-3"><Amount cents value={b.saleReturnsCents}/></td><td className="p-3"><Amount cents value={b.costOfGoodsCents}/></td>
+    <td className="p-3 font-black text-emerald-700"><Amount cents value={b.grossProfitCents}/></td><td className="p-3"><Amount cents value={b.expensesCents}/></td>
+    <td className="p-3"><Amount cents value={b.supplierReturnsCents}/></td><td className="p-3"><Amount cents value={b.netCashCents}/></td><td className="p-3"><Amount cents value={b.stockValueCents}/></td></tr>)}</tbody>
   </table></section>
   <p className="text-xs text-slate-500">التكلفة من قيمة التكلفة المخزّنة وقت البيع (متوسط مرجح للفرع)، مش من سعر الشراء الحالي.</p>
  </main>;

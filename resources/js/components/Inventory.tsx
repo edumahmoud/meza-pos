@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { Product, User as UserType } from '../types';
 import {money, num} from '../format';
+import Amount from './Amount';
 
 
 const copyToClipboard = (text: string, onShowToast?: any) => {
@@ -313,7 +314,7 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
             </div>
             <div className="text-left shrink-0">
               <p className={`text-xs font-black ${p.stock <= p.lowStockThreshold ? 'text-rose-600' : 'text-slate-700'}`}>{num(p.stock)} قطعة</p>
-              <p className="text-[11px] font-black text-emerald-600">{money(p.retailPrice)}</p>
+              <p className="text-[11px] font-black text-emerald-600"><Amount value={p.retailPrice}/></p>
             </div>
             <div className="flex gap-1 shrink-0">
               <button aria-label="تعديل" disabled={readOnly} onClick={() => setEditingProduct(p)} className="p-2 bg-slate-100 rounded-lg"><Edit3 size={14}/></button>

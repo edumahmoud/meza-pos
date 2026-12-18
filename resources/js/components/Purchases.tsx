@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { Product, PurchaseRecord, PurchaseItem, Supplier, User as UserType, SupplierPayment } from '../types';
 import {money} from '../format';
+import Amount from './Amount';
 
 const copyToClipboard = (text: string, onShowToast?: any) => {
   navigator.clipboard.writeText(text);
@@ -266,7 +267,7 @@ const Purchases: React.FC<PurchasesProps> = ({
                  <span className={`px-2 py-0.5 rounded text-[10px] font-black ${p.paymentStatus === 'cash' || p.paymentStatus === 'settled' ? 'bg-emerald-50 text-emerald-600' : p.paymentStatus === 'partial' ? 'bg-amber-50 text-amber-600' : 'bg-rose-50 text-rose-600'}`}>{p.paymentStatus === 'cash' ? 'نقدي' : p.paymentStatus === 'partial' ? 'سداد جزئي' : p.paymentStatus === 'settled' ? 'مُسدد' : 'آجل'}</span>
                </div>
                <p className="font-black text-sm">{p.supplierName}</p>
-               <div className="flex justify-between text-xs text-slate-500"><span>{p.date}</span><span className="font-black text-slate-800">{money(p.totalAmount)}</span></div>
+               <div className="flex justify-between text-xs text-slate-500"><span>{p.date}</span><span className="font-black text-slate-800"><Amount value={p.totalAmount}/></span></div>
              </div>
            ))}
            {!purchases.filter(p=>!p.isDeleted).length && <p className="text-center text-slate-400 py-10 text-sm">لا توجد سندات توريد</p>}

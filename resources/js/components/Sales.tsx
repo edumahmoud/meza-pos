@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { Product, Invoice, SaleItem, User as UserType, ViewType, SystemSettings } from '../types';
 import {dateOnly, money} from '../format';
+import Amount from './Amount';
 
 const copyToClipboard = (text: string, onShowToast?: any) => {
   navigator.clipboard.writeText(text);
@@ -266,7 +267,7 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
 
              <div className="flex justify-between items-center text-xs font-black text-slate-400 uppercase"><span>الإجمالي:</span><span className="text-slate-700">{cart.reduce((a, b) => a + b.subtotal, 0).toLocaleString()}</span></div>
              <div className="md:hidden fixed bottom-16 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
-               <div><p className="text-[9px] font-black text-slate-400">الصافي</p><p className="font-black text-lg">{money(Math.max(0, cart.reduce((a, b) => a + b.subtotal, 0) - (discountType === 'percentage' ? cart.reduce((a, b) => a + b.subtotal, 0) * discountValue / 100 : discountValue)))}</p></div>
+               <div><p className="text-[9px] font-black text-slate-400">الصافي</p><p className="font-black text-lg"><Amount value={Math.max(0, cart.reduce((a, b) => a + b.subtotal, 0) - (discountType === 'percentage' ? cart.reduce((a, b) => a + b.subtotal, 0) * discountValue / 100 : discountValue))}/></p></div>
                <button disabled={saving || !cart.length} onClick={() => handleCheckout(false)} className="flex-1 max-w-[220px] py-3 bg-indigo-600 text-white font-black rounded-xl text-sm disabled:opacity-50">إتمام البيع</button>
              </div>
              <div className="hidden md:block pt-6 border-t">
