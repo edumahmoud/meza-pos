@@ -28,7 +28,7 @@ export default function LedgerPanel({notify}:{notify:(s:string,t:'success'|'erro
   {open&&<form className="bg-white border rounded-[2rem] p-6 flex flex-wrap gap-4 items-end" onSubmit={recordExpense}>
    <label>الوصف<input required value={description} onChange={e=>setDescription(e.target.value)} className="block border rounded-xl p-2"/></label>
    <label>المبلغ<input required min="0.01" step="0.01" type="number" value={amount} onChange={e=>setAmount(e.target.value)} className="block border rounded-xl p-2"/></label>
-   <button disabled={busy} className="bg-indigo-600 text-white rounded-xl px-4 py-2">حفظ المصروف</button>
+   <button disabled={busy} className="bg-indigo-600 text-white rounded-xl px-4 py-2 disabled:opacity-60 flex items-center gap-2">{busy&&<span className="w-3 h-3 rounded-full border-2 border-white/40 border-t-white animate-spin"/>}{busy?'جارٍ الحفظ…':'حفظ المصروف'}</button>
   </form>}
   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
    <StatCard label="المقبوضات" tone="emerald" icon={ArrowDownLeft} value={<Amount cents value={data.inflowCents}/>} bars={data.movements.filter(m=>m.cash_cents>0).map(m=>m.cash_cents)} hint="داخل الخزنة"/>
