@@ -258,7 +258,20 @@ const Purchases: React.FC<PurchasesProps> = ({
       ) : activeView === 'purchases' ? (
         <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden min-h-[400px]">
            <div className="p-6 border-b bg-slate-50/50 flex items-center gap-3"><Truck size={20} className="text-indigo-600"/><h3 className="font-black text-sm">سجل عمليات التوريد</h3></div>
-           <div className="overflow-x-auto"><table className="w-full text-right text-[11px]">
+           <div className="md:hidden space-y-3">
+           {purchases.filter(p=>!p.isDeleted).map(p => (
+             <div key={p.id} className="bg-white rounded-2xl border border-slate-100 p-4 space-y-2">
+               <div className="flex justify-between items-center">
+                 <span className="font-black text-indigo-600">#{p.docNo ?? '—'}</span>
+                 <span className={`px-2 py-0.5 rounded text-[10px] font-black ${p.paymentStatus === 'cash' || p.paymentStatus === 'settled' ? 'bg-emerald-50 text-emerald-600' : p.paymentStatus === 'partial' ? 'bg-amber-50 text-amber-600' : 'bg-rose-50 text-rose-600'}`}>{p.paymentStatus === 'cash' ? 'نقدي' : p.paymentStatus === 'partial' ? 'سداد جزئي' : p.paymentStatus === 'settled' ? 'مُسدد' : 'آجل'}</span>
+               </div>
+               <p className="font-black text-sm">{p.supplierName}</p>
+               <div className="flex justify-between text-xs text-slate-500"><span>{p.date}</span><span className="font-black text-slate-800">{money(p.totalAmount)}</span></div>
+             </div>
+           ))}
+           {!purchases.filter(p=>!p.isDeleted).length && <p className="text-center text-slate-400 py-10 text-sm">لا توجد سندات توريد</p>}
+         </div>
+         <div className="hidden md:block overflow-x-auto"><table className="w-full text-right text-[11px]">
                 <thead className="bg-slate-50 text-slate-500 font-black uppercase text-[8px] border-b"><tr><th className="px-8 py-5">رقم السند</th><th className="px-8 py-5">المورد</th><th className="px-8 py-5 text-center">الإجمالي</th><th className="px-8 py-5 text-center">الحالة</th><th className="px-8 py-5 text-center">التاريخ</th></tr></thead>
                 <tbody className="divide-y divide-slate-50 font-bold">{purchases.filter(p=>!p.isDeleted).map(p => (
                     <tr key={p.id} className="hover:bg-slate-50/50 transition-all">
