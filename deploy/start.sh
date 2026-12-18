@@ -20,6 +20,10 @@ if [ -z "${APP_URL:-}" ] && [ -n "${RAILWAY_PUBLIC_DOMAIN:-}" ]; then
 fi
 php artisan migrate --force
 php artisan db:seed --force
+# Cache config, routes and views once per boot so each request skips discovery and Blade compilation.
+php artisan config:cache >/dev/null 2>&1 || php artisan config:clear
+php artisan route:cache  >/dev/null 2>&1 || php artisan route:clear
+php artisan view:cache   >/dev/null 2>&1 || php artisan view:clear
 if [ -n "${MEEZA_BOOTSTRAP_USERNAME:-}" ] && [ -n "${MEEZA_BOOTSTRAP_PASSWORD:-}" ]; then
   php artisan meeza:bootstrap-owner
 fi

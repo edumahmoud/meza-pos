@@ -22,6 +22,7 @@ COPY --from=frontend /build/public/build ./public/build
 RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
     && php artisan package:discover --ansi
+COPY deploy/opcache.ini /usr/local/etc/php/conf.d/99-meeza-opcache.ini
 COPY deploy/meeza-apache.conf /etc/apache2/sites-available/000-default.conf
 COPY deploy/start.sh /usr/local/bin/meeza-start
 RUN chmod 755 /usr/local/bin/meeza-start
