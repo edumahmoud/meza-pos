@@ -49,12 +49,21 @@ export default function StaffPanel({user,notify}:Props){
    <label>الدور<select className="block w-full border rounded-xl p-2" value={form.role} onChange={e=>setForm({...form,role:e.target.value})}>{roles.map(r=><option key={r} value={r}>{roleName(r)}</option>)}</select></label>
    <label>الفرع<select className="block w-full border rounded-xl p-2" value={form.branch_id} onChange={e=>setForm({...form,branch_id:e.target.value})}>{data.branches.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
    <label>الراتب الأساسي<input required type="number" min="0" step="0.01" className="block w-full border rounded-xl p-2" value={form.salary} onChange={e=>setForm({...form,salary:e.target.value})}/></label>
+   <label>رقم الموظف<input className="block w-full border rounded-xl p-2" dir="ltr" placeholder="EMP-001" value={form.employee_number??''} onChange={e=>setForm({...form,employee_number:e.target.value})}/></label>
+   <label>البريد الإلكتروني<input type="email" dir="ltr" className="block w-full border rounded-xl p-2" placeholder="name@example.com" value={form.email??''} onChange={e=>setForm({...form,email:e.target.value})}/></label>
+   <label>تاريخ التعيين<input type="date" className="block w-full border rounded-xl p-2" value={form.hiring_date??''} onChange={e=>setForm({...form,hiring_date:e.target.value})}/></label>
+   <label>العنوان<input className="block w-full border rounded-xl p-2" value={form.address??''} onChange={e=>setForm({...form,address:e.target.value})}/></label>
+   <label>ملاحظات<input className="block w-full border rounded-xl p-2" value={form.notes??''} onChange={e=>setForm({...form,notes:e.target.value})}/></label>
+   <label className="flex items-center gap-3"><input type="checkbox" checked={form.is_active!==false} onChange={e=>setForm({...form,is_active:e.target.checked})}/> الحساب نشط</label>
    <div className="flex gap-3 items-end"><button disabled={busy} className="bg-indigo-600 text-white rounded-xl px-4 py-2">حفظ</button><button type="button" onClick={()=>setForm(null)}>إلغاء</button></div>
   </form>}
   {branch&&data.canManageBranches&&<form className="bg-white border rounded-[2rem] p-6 grid md:grid-cols-3 gap-4" onSubmit={e=>{e.preventDefault();void run(async()=>{await api('branches','POST',branch);setBranch(null);},'تم إنشاء الفرع.');}}>
    <label>اسم الفرع<input required className="block w-full border rounded-xl p-2" value={branch.name} onChange={e=>setBranch({...branch,name:e.target.value})}/></label>
    <label>الموقع<input className="block w-full border rounded-xl p-2" value={branch.location} onChange={e=>setBranch({...branch,location:e.target.value})}/></label>
-   <label>الهاتف<input className="block w-full border rounded-xl p-2" value={branch.phone} onChange={e=>setBranch({...branch,phone:e.target.value})}/></label>
+   <label>الهاتف<input className="block w-full border rounded-xl p-2" dir="ltr" placeholder="01xxxxxxxxx" value={branch.phone} onChange={e=>setBranch({...branch,phone:e.target.value})}/></label>
+   <label>كود الفرع<input className="block w-full border rounded-xl p-2" dir="ltr" placeholder="BR-01" value={branch.operational_number??''} onChange={e=>setBranch({...branch,operational_number:e.target.value})}/></label>
+   <label>المسؤول<input className="block w-full border rounded-xl p-2" value={branch.manager_name??''} onChange={e=>setBranch({...branch,manager_name:e.target.value})}/></label>
+   <label>العنوان<input className="block w-full border rounded-xl p-2" value={branch.address??''} onChange={e=>setBranch({...branch,address:e.target.value})}/></label>
    <div className="flex gap-3"><button disabled={busy} className="bg-indigo-600 text-white rounded-xl px-4 py-2">حفظ الفرع</button><button type="button" onClick={()=>setBranch(null)}>إلغاء</button></div>
   </form>}
   <section className="bg-white border rounded-[2rem] overflow-x-auto min-w-0 max-w-full">

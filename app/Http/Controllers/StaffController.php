@@ -50,14 +50,18 @@ class StaffController extends Controller
     {
         $actor=$this->manage($request);
         $data=$request->validate(['full_name'=>'required|string|max:160','phone_number'=>'nullable|string|max:40',
-            'role'=>['required','string',Rule::exists('app_roles','role_key')],'branch_id'=>'required|uuid','salary'=>'required|numeric|min:0|max:10000000|decimal:0,2']);
+            'role'=>['required','string',Rule::exists('app_roles','role_key')],'branch_id'=>'required|uuid','salary'=>'required|numeric|min:0|max:10000000|decimal:0,2',
+            'employee_number'=>'nullable|string|max:40','email'=>'nullable|email|max:160','address'=>'nullable|string|max:255',
+            'hiring_date'=>'nullable|date','notes'=>'nullable|string|max:500','is_active'=>'sometimes|boolean']);
         $this->guardRole($actor,$data['role'],$data['branch_id']);
         abort_unless(DB::table('branches')->where(['id'=>$data['branch_id'],'is_deleted'=>false])->exists(),422,'الفرع غير موجود.');
         $temporary=Str::password(14,true,true,false,false);
         $username='u-'.Str::lower(Str::random(8));
         $id=(string)Str::uuid();
         DB::table('users')->insert(['id'=>$id,'username'=>$username,'full_name'=>$data['full_name'],'phone_number'=>$data['phone_number']??null,
-            'password'=>bcrypt($temporary),'password_reset_required'=>true,'role'=>$data['role'],'branch_id'=>$data['branch_id'],'salary'=>$data['salary']]);
+            'password'=>bcrypt($temporary),'password_reset_required'=>true,'role'=>$data['role'],'branch_id'=>$data['branch_id'],'salary'=>$data['salary'],
+            'employee_number'=>$data['employee_number']??null,'email'=>$data['email']??null,'address'=>$data['address']??null,
+            'hiring_date'=>$data['hiring_date']??now()->toDateString(),'notes'=>$data['notes']??null,'is_active'=>$data['is_active']??true]);
         DB::table('model_has_roles')->insert(['role_id'=>DB::table('roles')->where('name',$data['role'])->value('id'),'model_type'=>User::class,'model_id'=>$id]);
         // The temporary password is returned once, for the manager to hand over; the user must change it at first sign-in.
         return ['id'=>$id,'username'=>$username,'temporary_password'=>$temporary];

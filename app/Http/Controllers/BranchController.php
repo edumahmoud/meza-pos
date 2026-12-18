@@ -30,7 +30,8 @@ class BranchController extends Controller
     {
         $actor=$request->user(); $this->scope->active($actor,self::MANAGERS);
         $data=$request->validate(['name'=>'required|string|max:160','location'=>'nullable|string|max:255','phone'=>'nullable|string|max:40',
-            'operational_number'=>'nullable|string|max:120|unique:branches,operational_number']);
+            'operational_number'=>'nullable|string|max:120|unique:branches,operational_number',
+            'manager_name'=>'nullable|string|max:160','address'=>'nullable|string|max:255']);
         $id=(string)Str::uuid(); DB::table('branches')->insert(['id'=>$id]+$data);
         return ['id'=>$id];
     }
@@ -39,6 +40,7 @@ class BranchController extends Controller
     {
         $actor=$request->user(); $this->scope->active($actor,self::MANAGERS);
         $data=$request->validate(['name'=>'sometimes|required|string|max:160','location'=>'nullable|string|max:255','phone'=>'nullable|string|max:40',
+            'manager_name'=>'nullable|string|max:160','address'=>'nullable|string|max:255',
             'operational_number'=>['nullable','string','max:120',Rule::unique('branches','operational_number')->ignore($id)]]);
         abort_unless(DB::table('branches')->where(['id'=>$id,'is_deleted'=>false])->exists(),404);
         if ($data) DB::table('branches')->where('id',$id)->update($data);
