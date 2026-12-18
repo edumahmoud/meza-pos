@@ -162,11 +162,11 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
   };
 
   return (
-    <div className="space-y-8 animate-in font-['Cairo'] pb-12 select-text" dir="rtl">
-      <div className="flex flex-col md:flex-row justify-between items-center gap-6 bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm">
+    <div className="space-y-8 animate-in font-['Cairo'] pb-44 md:pb-12 select-text" dir="rtl">
+      <div className="flex flex-col md:flex-row justify-between items-center gap-4 md:gap-6 bg-white p-4 md:p-6 rounded-2xl md:rounded-[2.5rem] border border-slate-100 shadow-sm">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-indigo-600 text-white rounded-2xl flex items-center justify-center shadow-lg"><ShoppingCart size={24}/></div>
-          <div><h3 className="font-black text-slate-800 text-lg">كاشير {settings.appName}</h3><p className="text-[10px] text-slate-400 font-bold uppercase">إجمالي مبيعاتك اليوم: <span className="text-indigo-600">{userTodaySalesTotal.toLocaleString()} ج.م</span></p></div>
+          <div><h3 className="font-black text-slate-800 text-base md:text-lg">كاشير {settings.appName}</h3><p className="text-[10px] text-slate-400 font-bold">إجمالي مبيعات اليوم: <span className="text-indigo-600 font-black"><Amount value={userTodaySalesTotal}/></span></p></div>
         </div>
         <div className="flex gap-3">
           <button onClick={() => setShowOpenInvoices(true)} className="px-6 py-3 bg-slate-800 text-white font-black rounded-xl text-[10px] flex items-center gap-2 relative">
@@ -197,14 +197,14 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
 
           <div className="md:hidden space-y-3">
              {cart.map(item => (
-               <div key={item.productId} className="bg-white rounded-2xl border border-slate-100 p-4 flex items-center justify-between gap-3">
-                 <div className="min-w-0"><p className="font-black text-sm leading-tight line-clamp-2">{item.name}</p><p className="text-[11px] text-slate-500">{money(item.unitPrice)} للقطعة</p></div>
-                 <div className="flex items-center gap-2 shrink-0">
-                   <button aria-label="تقليل" onClick={() => setCart(cart.map(it => it.productId === item.productId ? {...it, quantity: Math.max(1, it.quantity - 1), subtotal: (it.quantity - 1) * it.unitPrice} : it))} className="p-2 bg-slate-100 rounded-lg"><Minus size={14}/></button>
-                   <span className="w-6 text-center font-black">{item.quantity}</span>
-                   <button aria-label="زيادة" onClick={() => setCart(cart.map(it => it.productId === item.productId ? {...it, quantity: it.quantity + 1, subtotal: (it.quantity + 1) * it.unitPrice} : it))} className="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><Plus size={14}/></button>
-                   <span className="font-black text-indigo-600 w-16 text-left">{money(item.subtotal)}</span>
-                   <button aria-label="حذف" onClick={() => setCart(cart.filter(it => it.productId !== item.productId))} className="p-2 text-rose-500"><Trash2 size={14}/></button>
+               <div key={item.productId} className="bg-white rounded-2xl border border-slate-100 p-3 space-y-2">
+                 <div className="flex items-start justify-between gap-2"><p className="font-black text-sm leading-tight line-clamp-2">{item.name}</p><span className="text-[11px] text-slate-500 whitespace-nowrap"><Amount value={item.unitPrice}/> للقطعة</span></div>
+                 <div className="flex items-center justify-between gap-2">
+                   <button aria-label="تقليل" onClick={() => setCart(cart.map(it => it.productId === item.productId ? {...it, quantity: Math.max(1, it.quantity - 1), subtotal: (it.quantity - 1) * it.unitPrice} : it))} className="w-11 h-11 flex items-center justify-center bg-slate-100 rounded-xl"><Minus size={18}/></button>
+                   <span className="w-7 text-center font-black tabular-nums">{item.quantity}</span>
+                   <button aria-label="زيادة" onClick={() => setCart(cart.map(it => it.productId === item.productId ? {...it, quantity: it.quantity + 1, subtotal: (it.quantity + 1) * it.unitPrice} : it))} className="w-11 h-11 flex items-center justify-center bg-indigo-50 text-indigo-600 rounded-xl"><Plus size={18}/></button>
+                   <span className="font-black text-indigo-600 min-w-[72px] text-left"><Amount value={item.subtotal}/></span>
+                   <button aria-label="حذف" onClick={() => setCart(cart.filter(it => it.productId !== item.productId))} className="w-11 h-11 flex items-center justify-center text-rose-500"><Trash2 size={18}/></button>
                  </div>
                </div>
              ))}
