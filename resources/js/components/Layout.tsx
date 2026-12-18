@@ -97,6 +97,17 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
     return hasBaseRoleAccess && !hiddenForThisRole;
   });
 
+  // Per-user layout saved on the user row: hidden sections, sidebar order and the four bottom-bar slots.
+  const uiPrefs: { hidden?: string[]; order?: string[]; bottom?: string[] } = (user as any).uiPrefs || {};
+  const hiddenSet = new Set(uiPrefs.hidden || []);
+  const orderedNav = (() => {
+    const visible = filteredNav.filter(i => !hiddenSet.has(i.id as string));
+    const order = uiPrefs.order || [];
+    if (!order.length) return visible;
+    const rank = (id: string) => { const i = order.indexOf(id); return i === -1 ? 999 : i; };
+    return [...visible].sort((a, b) => rank(a.id as string) - rank(b.id as string));
+  })();
+
   const mobileCandidates: Array<{ id: ViewType; label: string; icon: any }> = [
     { id: 'sales', label: 'الكاشير', icon: ShoppingCart },
     { id: 'inventory', label: 'المخزن', icon: Package },
@@ -104,8 +115,9 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
     { id: 'reports', label: 'التقارير', icon: BarChart3 },
     { id: 'purchases', label: 'التوريد', icon: Truck },
   ];
-  const visibleIds = new Set(filteredNav.map(i => i.id));
-  const mobileNav = mobileCandidates.filter(i => visibleIds.has(i.id)).slice(0, 4);
+  const visibleIds = new Set(orderedNav.map(i => i.id));
+  const preferred = (uiPrefs.bottom || []).map(id => mobileCandidates.find(i => (i.id as string) === id)).filter(Boolean) as Array<{ id: ViewType; label: string; icon: any }>;
+  const mobileNav = (preferred.length ? preferred : mobileCandidates.filter(i => visibleIds.has(i.id))).slice(0, 4);
   mobileNav.push({ id: 'more' as ViewType, label: 'المزيد', icon: Menu });
 
   return (
@@ -140,7 +152,7 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
         </div>
 
         <nav className="flex-1 px-4 py-4 overflow-y-auto scrollbar-hide space-y-1">
-          {filteredNav.map((item) => {
+          {orderedNav.map((item) => {
             const Icon = item.icon;
             const isActive = currentView === item.id;
             return (

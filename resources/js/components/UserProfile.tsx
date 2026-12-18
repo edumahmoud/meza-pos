@@ -20,6 +20,30 @@ const UserProfile: React.FC<UserProfileProps> = ({ user, staffPayments, invoices
   const [formData, setFormData] = useState({ phone: user.phoneNumber || '', password: '', confirmPassword: '', currentPassword: '' });
   const [isUpdating, setIsUpdating] = useState(false);
   const [activeTab, setActiveTab] = useState<'performance' | 'settings'>('performance');
+  const MENU: Array<{id: string; label: string}> = [
+    {id:'dashboard',label:'الرئيسية'},{id:'sales',label:'المبيعات'},{id:'returns',label:'المرتجعات'},{id:'inventory',label:'المخزن'},
+    {id:'purchases',label:'التوريدات'},{id:'treasury',label:'الخزنة'},{id:'staff',label:'الكوادر'},{id:'reports',label:'التقارير'},
+    {id:'messages',label:'المراسلات'},{id:'leaves',label:'الإجازات'},{id:'archive',label:'الأرشيف'},
+  ];
+  const prefs = ((user as any).uiPrefs || {}) as {hidden?:string[];order?:string[];bottom?:string[]};
+  const [hidden, setHidden] = useState<string[]>(prefs.hidden || []);
+  const [order, setOrder] = useState<string[]>(prefs.order && prefs.order.length ? prefs.order : MENU.map(m => m.id));
+  const [bottom, setBottom] = useState<string[]>(prefs.bottom || []);
+  const [savingPrefs, setSavingPrefs] = useState(false);
+  const move = (id: string, dir: -1 | 1) => {
+    const i = order.indexOf(id); if (i === -1) return;
+    const j = i + dir; if (j < 0 || j >= order.length) return;
+    const next = [...order]; [next[i], next[j]] = [next[j], next[i]]; setOrder(next);
+  };
+  const savePrefs = async () => {
+    setSavingPrefs(true);
+    try {
+      await api('preferences','PATCH',{hidden, order, bottom: bottom.slice(0,4)});
+      onUpdateCurrentUser({ uiPrefs: { hidden, order, bottom: bottom.slice(0,4) } } as any);
+      onShowToast('تم حفظ تخصيص الواجهة.','success');
+    } catch (e) { onShowToast(e instanceof Error ? e.message : 'تعذر حفظ التخصيص.','error'); }
+    finally { setSavingPrefs(false); }
+  };
 
   const stats = useMemo(() => {
     const userInvs = invoices.filter(i => i.createdBy === user.id && !i.isDeleted);
@@ -81,6 +105,33 @@ const UserProfile: React.FC<UserProfileProps> = ({ user, staffPayments, invoices
              </div>
           </div>
        </div>
+
+       {activeTab === 'settings' && (
+         <section className="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-5 md:p-6 mb-6 space-y-4">
+           <div className="flex items-center justify-between gap-3">
+             <h3 className="font-black text-sm flex items-center gap-2"><Settings size={16}/> تخصيص القائمة والواجهة</h3>
+             <button onClick={()=>void savePrefs()} disabled={savingPrefs} className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-black disabled:opacity-50">{savingPrefs?'جارٍ الحفظ…':'حفظ التخصيص'}</button>
+           </div>
+           <p className="text-[10px] font-bold text-slate-400">رتّب الأقسام، أخفِ اللي مش محتاجه، واختار 4 عناصر للقائمة السفلية. الإعداد بيتحفظ على حسابك ويفضل بعد إعادة الدخول.</p>
+           <ul className="divide-y">
+             {order.map((id, idx) => {
+               const item = MENU.find(m => m.id === id); if (!item) return null;
+               const isHidden = hidden.includes(id);
+               const inBottom = bottom.includes(id);
+               return (
+                 <li key={id} className="flex items-center gap-2 py-2">
+                   <button aria-label={`تحريك ${item.label} لأعلى`} onClick={()=>move(id,-1)} disabled={idx===0} className="p-1.5 rounded-lg bg-slate-100 text-slate-500 disabled:opacity-30">▲</button>
+                   <button aria-label={`تحريك ${item.label} لأسفل`} onClick={()=>move(id,1)} disabled={idx===order.length-1} className="p-1.5 rounded-lg bg-slate-100 text-slate-500 disabled:opacity-30">▼</button>
+                   <span className={`flex-1 text-xs font-black ${isHidden?'text-slate-300 line-through':'text-slate-700'}`}>{item.label}</span>
+                   <label className="flex items-center gap-1 text-[10px] font-bold text-slate-500"><input type="checkbox" checked={inBottom} onChange={e=>setBottom(e.target.checked ? [...bottom, id].slice(0,4) : bottom.filter(b=>b!==id))}/> أسفل</label>
+                   <label className="flex items-center gap-1 text-[10px] font-bold text-slate-500"><input type="checkbox" checked={!isHidden} onChange={e=>setHidden(e.target.checked ? hidden.filter(h=>h!==id) : [...hidden, id])}/> ظاهر</label>
+                 </li>
+               );
+             })}
+           </ul>
+           <p className="text-[10px] font-bold text-slate-400">القائمة السفلية: {bottom.length ? bottom.map(id=>MENU.find(m=>m.id===id)?.label).join(' · ') : 'الافتراضي'}</p>
+         </section>
+       )}
 
        {activeTab === 'performance' ? (
          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">

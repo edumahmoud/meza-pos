@@ -73,6 +73,7 @@ export interface User {
   deletedBy?: string;
   daysWorkedAccumulated?: number;
   totalDaysWorked?: number;
+  uiPrefs?: { hidden?: string[]; order?: string[]; bottom?: string[] } | null;
   discountsAccumulated?: number;
   tenureAtDeletion?: string;
 }
