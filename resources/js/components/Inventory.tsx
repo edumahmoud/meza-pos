@@ -6,6 +6,7 @@ import {
   ArrowUpDown, Landmark, Gem, Layers, PackageX, TrendingUp, AlertTriangle, Barcode as BarcodeIcon, Printer, Save, Hash
 } from 'lucide-react';
 import { Product, User as UserType } from '../types';
+import {money, num} from '../format';
 
 
 const copyToClipboard = (text: string, onShowToast?: any) => {
@@ -257,38 +258,38 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
       <label>سعر البيع<input className="block border rounded-xl p-2 w-full" required type="number" step="0.01" min="0" value={newProduct.retail_price} onChange={e=>setNewProduct({...newProduct,retail_price:Number(e.target.value)})}/></label>
       <label>وصف<input className="block border rounded-xl p-2 w-full" value={newProduct.description} onChange={e=>setNewProduct({...newProduct,description:e.target.value})}/></label>
       <div className="flex gap-3"><button disabled={busy} className="bg-indigo-600 text-white px-4 py-2 rounded-xl">حفظ الصنف</button><button type="button" onClick={()=>setNewProduct(null)}>إلغاء</button></div></form>}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-3 md:gap-4">
         <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm col-span-1 md:col-span-2">
-          <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl w-fit mb-4"><Landmark size={20}/></div>
+          <div className="p-2 md:p-3 bg-indigo-50 text-indigo-600 rounded-lg md:rounded-xl w-fit mb-2 md:mb-4"><Landmark size={20}/></div>
           <p className="text-[10px] font-black text-slate-400 uppercase mb-1">قيمة المخزون (جملة)</p>
-          <h3 className="text-xl font-black text-slate-800">{stats.totalValue.toLocaleString()} ج.م</h3>
+          <h3 className="text-base md:text-xl font-black text-slate-800">{stats.totalValue.toLocaleString()} ج.م</h3>
         </div>
 
-        <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm">
-          <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl w-fit mb-4"><Hash size={20}/></div>
+        <div className="bg-white p-3 md:p-6 rounded-2xl md:rounded-[2.5rem] border border-slate-100 shadow-sm">
+          <div className="p-2 md:p-3 bg-indigo-50 text-indigo-600 rounded-lg md:rounded-xl w-fit mb-2 md:mb-4"><Hash size={20}/></div>
           <p className="text-[10px] font-black text-slate-400 uppercase mb-1">عدد الأصناف</p>
-          <h3 className="text-xl font-black text-slate-800">{stats.count} صنف</h3>
+          <h3 className="text-base md:text-xl font-black text-slate-800">{stats.count} صنف</h3>
         </div>
 
-        <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm">
+        <div className="bg-white p-3 md:p-6 rounded-2xl md:rounded-[2.5rem] border border-slate-100 shadow-sm">
           <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl w-fit mb-4"><Boxes size={20}/></div>
           <p className="text-[10px] font-black text-slate-400 uppercase mb-1">إجمالي القطع</p>
-          <h3 className="text-xl font-black text-emerald-600">{stats.totalPieces.toLocaleString()} ق</h3>
+          <h3 className="text-base md:text-xl font-black text-emerald-600">{stats.totalPieces.toLocaleString()} ق</h3>
         </div>
 
-        <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm">
+        <div className="bg-white p-3 md:p-6 rounded-2xl md:rounded-[2.5rem] border border-slate-100 shadow-sm">
           <div className="p-3 bg-rose-50 text-rose-600 rounded-xl w-fit mb-4"><AlertTriangle size={20}/></div>
           <p className="text-[10px] font-black text-slate-400 uppercase mb-1">نواقص حرجة</p>
-          <h3 className="text-xl font-black text-rose-600">{stats.lowStock} صنف</h3>
+          <h3 className="text-base md:text-xl font-black text-rose-600">{stats.lowStock} صنف</h3>
         </div>
 
-        <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm">
+        <div className="bg-white p-3 md:p-6 rounded-2xl md:rounded-[2.5rem] border border-slate-100 shadow-sm">
           <div className="p-3 bg-orange-50 text-orange-600 rounded-xl w-fit mb-4"><PackageX size={20}/></div>
           <p className="text-[10px] font-black text-slate-400 uppercase mb-1 leading-tight min-h-[2.2em]">بضاعة أوشكت على النفاذ</p>
-          <h3 className="text-xl font-black text-orange-600">{stats.lowStock} صنف</h3>
+          <h3 className="text-base md:text-xl font-black text-orange-600">{stats.lowStock} صنف</h3>
         </div>
 
-        <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm">
+        <div className="bg-white p-3 md:p-6 rounded-2xl md:rounded-[2.5rem] border border-slate-100 shadow-sm">
           <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl w-fit mb-4"><TrendingUp size={20}/></div>
           <p className="text-[10px] font-black text-slate-400 uppercase mb-1">البيع المتوقع</p>
           <h3 className="text-xs font-black text-emerald-600 leading-relaxed">{stats.totalPotential.toLocaleString()} ج.م</h3>
@@ -303,8 +304,27 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
       </div>
 
       <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden min-h-[400px]">
-        <div className="overflow-x-auto">
-          <table className="w-full text-right text-[11px] min-w-[900px]">
+        <div className="md:hidden space-y-3">
+        {sortedProducts.map(p => (
+          <div key={p.id} className="bg-white rounded-2xl border border-slate-100 p-4 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-black text-sm truncate">{p.name}</p>
+              <p className="text-[11px] text-slate-500" dir="ltr">#{p.code}</p>
+            </div>
+            <div className="text-left shrink-0">
+              <p className={`text-xs font-black ${p.stock <= p.lowStockThreshold ? 'text-rose-600' : 'text-slate-700'}`}>{num(p.stock)} قطعة</p>
+              <p className="text-[11px] font-black text-emerald-600">{money(p.retailPrice)}</p>
+            </div>
+            <div className="flex gap-1 shrink-0">
+              <button aria-label="تعديل" disabled={readOnly} onClick={() => setEditingProduct(p)} className="p-2 bg-slate-100 rounded-lg"><Edit3 size={14}/></button>
+              {canDelete && <button aria-label="أرشفة" onClick={() => setConfirmDelete({id: p.id, reason: ''})} className="p-2 bg-rose-50 text-rose-500 rounded-lg"><Trash2 size={14}/></button>}
+            </div>
+          </div>
+        ))}
+        {!sortedProducts.length && <p className="text-center text-slate-400 py-10 text-sm">لا توجد أصناف</p>}
+      </div>
+      <div className="overflow-x-auto">
+          <table className="hidden md:table w-full text-right text-[11px] min-w-[900px]">
             <thead className="bg-slate-50 text-slate-500 font-black uppercase text-[8px] border-b">
               <tr>
                 <th className="px-8 py-5">الصنف</th>
@@ -365,7 +385,7 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
           <div className="bg-white rounded-[2.5rem] w-full max-w-sm shadow-2xl overflow-hidden animate-in">
              <div className="p-8 text-center bg-rose-50">
                 <div className="w-16 h-16 bg-rose-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg"><Trash2 size={32}/></div>
-                <h3 className="text-xl font-black text-rose-900">حذف الصنف؟</h3>
+                <h3 className="text-base md:text-xl font-black text-rose-900">حذف الصنف؟</h3>
                 <p className="text-slate-500 text-[10px] font-bold mt-2">سيتم تسجيل العملية في الأرشيف الموحد.</p>
              </div>
              <div className="p-8 space-y-4">

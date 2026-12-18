@@ -88,6 +88,17 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
     return hasBaseRoleAccess && !hiddenForThisRole;
   });
 
+  const mobileCandidates: Array<{ id: ViewType; label: string; icon: any }> = [
+    { id: 'sales', label: 'الكاشير', icon: ShoppingCart },
+    { id: 'inventory', label: 'المخزن', icon: Package },
+    { id: 'treasury', label: 'الخزنة', icon: Landmark },
+    { id: 'reports', label: 'التقارير', icon: BarChart3 },
+    { id: 'purchases', label: 'التوريد', icon: Truck },
+  ];
+  const visibleIds = new Set(filteredNav.map(i => i.id));
+  const mobileNav = mobileCandidates.filter(i => visibleIds.has(i.id)).slice(0, 4);
+  mobileNav.push({ id: 'more' as ViewType, label: 'المزيد', icon: Menu });
+
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-['Cairo']" dir="rtl">
       {toast && (
@@ -137,10 +148,10 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
       </aside>
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
-        <header className="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-40 no-print shrink-0">
+        <header className="h-14 md:h-20 bg-white border-b border-slate-200 flex items-center justify-between px-3 md:px-8 sticky top-0 z-40 no-print shrink-0">
           <div className="flex items-center gap-4">
             <button onClick={() => setIsSidebarOpen(true)} className="lg:hidden p-2.5 bg-slate-100 text-slate-600 rounded-xl"><Menu size={20} /></button>
-            <h2 className="text-xl font-black text-slate-800 tracking-tighter">{navItems.find(i => i.id === currentView)?.label || 'الرئيسية'}</h2>
+            <h2 className="text-base md:text-xl font-black text-slate-800 tracking-tighter">{navItems.find(i => i.id === currentView)?.label || 'الرئيسية'}</h2>
           </div>
           <div className="flex items-center gap-4">
             <div className="hidden md:flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100">
@@ -195,7 +206,16 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
             </div>
           </div>
         </header>
-        <div className="flex-1 overflow-y-auto p-8 scrollbar-hide">{children}</div>
+        <div className="flex-1 overflow-y-auto p-3 pb-24 md:p-8 md:pb-8 scrollbar-hide">{children}</div>
+        <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 flex items-stretch justify-around pb-[env(safe-area-inset-bottom)] no-print">
+          {mobileNav.map(item => {
+            const Icon = item.icon; const active = currentView === item.id;
+            return <button key={item.id} onClick={() => (item.id as string) === 'more' ? setIsSidebarOpen(true) : setView(item.id)}
+              className={`flex-1 flex flex-col items-center gap-1 py-2 ${active ? 'text-indigo-600' : 'text-slate-400'}`}>
+              <Icon size={20}/><span className="text-[9px] font-black">{item.label}</span>
+            </button>;
+          })}
+        </nav>
       </main>
     </div>
   );

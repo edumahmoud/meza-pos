@@ -1,0 +1,13 @@
+{
+  "appId": "com.meeza.pos",
+  "appName": "ميزة POS",
+  "webDir": "public",
+  "server": {
+    "url": "https://meza-pos-production.up.railway.app",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
