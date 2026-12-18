@@ -48,10 +48,11 @@ export default function App(){
   useEffect(()=>{if(user) void refresh().catch(e=>setStartupError(e.message));},[user?.id,refresh]);
   const login=(next:User)=>{setStartupError('');setReset(false);setUser(next);};
   useEffect(()=>{
-    const onUnauthorized=()=>{ setUser(null); setPos(null); setSelected(null); setReset(false); setStartupError(''); notify('انتهت الجلسة. سجّل الدخول من جديد.','error'); };
+    const onUnauthorized=()=>{ setUser(null); setPos(null); setSelected(null); setReset(false); setStartupError(''); setSessionNotice('انتهت الجلسة. سجّل الدخول من جديد.'); };
     window.addEventListener('meeza:unauthorized', onUnauthorized);
     return ()=>window.removeEventListener('meeza:unauthorized', onUnauthorized);
   },[]);
+  const [sessionNotice,setSessionNotice]=useState('');
   const logout=async()=>{
     setUser(null);setReset(false);setPos(null);setSelected(null);setStartupError('');
     try{await api('session','DELETE');}catch{/* local state is already cleared; the server session expires on its own */}
@@ -60,7 +61,7 @@ export default function App(){
   if(startupError)return <div dir="rtl" role="alert" className="p-8 text-rose-700">{startupError} <button onClick={()=>location.reload()} className="underline">أعد التحميل</button></div>;
   if(boot || (user&&!pos))return <div className="min-h-screen grid place-items-center"><Loader2 className="animate-spin text-indigo-600" size={46}/></div>;
   if(reset)return <Reset onComplete={login} onCancel={()=>void logout()}/>;
-  if(!user || !pos)return <Login onLogin={login} onResetRequired={()=>setReset(true)}/>;
+  if(!user || !pos)return <Login onLogin={login} onResetRequired={()=>setReset(true)} notice={sessionNotice}/>;
   const canManageCatalog=['admin','general_manager'].includes(user.role);
   const changeView=(view:ViewType)=>{if(pos.views.includes(view))setView(view);else notify('القسم غير متاح في المرحلة الأولى.','error');};
   const sale=async(invoice:Invoice,key:string,draftId?:string)=>{

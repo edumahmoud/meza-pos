@@ -6,10 +6,11 @@ import { api } from '../api';
 
 interface LoginProps {
   onLogin: (user: UserType) => void;
+  notice?: string;
   onResetRequired: () => void;
 }
 
-const Login: React.FC<LoginProps> = ({ onLogin, onResetRequired }) => {
+const Login: React.FC<LoginProps> = ({ onLogin, onResetRequired, notice }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -38,7 +39,8 @@ const Login: React.FC<LoginProps> = ({ onLogin, onResetRequired }) => {
           <p className="text-indigo-100 text-sm font-bold opacity-80">نظام الإدارة المتكامل للسحابة</p>
         </div>
 
-        <form onSubmit={handleLogin} className="p-5 md:p-8 space-y-4 md:space-y-6">
+        {notice&&<p role="status" className="mb-4 text-center text-xs font-black text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-3 py-2">{notice}</p>}
+      <form onSubmit={handleLogin} className="p-5 md:p-8 space-y-4 md:space-y-6">
           {error && (
             <div className="bg-rose-50 text-rose-600 p-4 rounded-2xl flex items-center gap-3 text-xs font-black border border-rose-100 animate-in">
               <AlertCircle size={18} />
