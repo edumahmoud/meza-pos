@@ -289,8 +289,8 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
               <p className="text-[11px] font-black text-emerald-600"><Amount value={p.retailPrice}/></p>
             </div>
             <div className="flex gap-1 shrink-0">
-              <button aria-label="تعديل" disabled={readOnly} onClick={() => setEditingProduct(p)} className="p-2 bg-slate-100 rounded-lg"><Edit3 size={14}/></button>
-              {canDelete && <button aria-label="أرشفة" onClick={() => setConfirmDelete({id: p.id, reason: ''})} className="p-2 bg-rose-50 text-rose-500 rounded-lg"><Trash2 size={14}/></button>}
+              <button aria-label="تعديل الصنف" title="تعديل الصنف" disabled={readOnly} onClick={() => setEditingProduct(p)} className="p-2 bg-slate-100 rounded-lg"><Edit3 size={14}/></button>
+              {canDelete && <button aria-label="أرشفة الصنف" title="أرشفة الصنف" onClick={() => setConfirmDelete({id: p.id, reason: ''})} className="p-2 bg-rose-50 text-rose-500 rounded-lg"><Trash2 size={14}/></button>}
             </div>
           </div>
         ))}
@@ -323,7 +323,7 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
                   <td className="px-8 py-4 text-left">
                     <div className="flex gap-2 justify-end">
                         <button onClick={() => onProductClick?.(p)} className="p-2 bg-slate-100 text-slate-400 rounded-lg hover:bg-slate-800 hover:text-white transition-all shadow-sm"><Eye size={14}/></button>
-                        <button onClick={() => setSelectedBarcodeProduct(p)} className="p-2 bg-slate-100 text-slate-400 rounded-lg hover:bg-emerald-600 hover:text-white transition-all shadow-sm"><BarcodeIcon size={14}/></button>
+                        <button aria-label="عرض الباركود" title="عرض الباركود" onClick={() => setSelectedBarcodeProduct(p)} className="p-2 bg-slate-100 text-slate-400 rounded-lg hover:bg-emerald-600 hover:text-white transition-all shadow-sm"><BarcodeIcon size={14}/></button>
                         <button disabled={readOnly} onClick={() => setEditingProduct(p)} className="p-2 bg-slate-100 text-slate-400 rounded-lg hover:bg-indigo-600 hover:text-white"><Edit3 size={14}/></button>
                         {canDelete && (<button onClick={() => setConfirmDelete({id: p.id, reason: ''})} className="p-2 bg-rose-50 text-rose-400 rounded-lg hover:bg-rose-600 hover:text-white"><Trash2 size={14}/></button>)}
                     </div>

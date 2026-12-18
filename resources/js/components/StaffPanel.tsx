@@ -57,7 +57,7 @@ export default function StaffPanel({user,notify}:Props){
    <label>الهاتف<input className="block w-full border rounded-xl p-2" value={branch.phone} onChange={e=>setBranch({...branch,phone:e.target.value})}/></label>
    <div className="flex gap-3"><button disabled={busy} className="bg-indigo-600 text-white rounded-xl px-4 py-2">حفظ الفرع</button><button type="button" onClick={()=>setBranch(null)}>إلغاء</button></div>
   </form>}
-  <section className="bg-white border rounded-[2rem] overflow-x-auto">
+  <section className="bg-white border rounded-[2rem] overflow-x-auto min-w-0 max-w-full">
    <h3 className="font-black p-5 border-b">الموظفون</h3>
    <table className="w-full text-right min-w-[760px]"><thead className="bg-slate-50"><tr>{['الاسم','الدور','الفرع','الراتب','أيام مستحقة','الحركات'].map(h=><th key={h} className="p-3 text-xs">{h}</th>)}</tr></thead>
    <tbody>{data.staff.map(s=><tr key={s.id} className="border-t text-sm">

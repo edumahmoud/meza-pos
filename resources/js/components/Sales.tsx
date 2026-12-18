@@ -300,7 +300,7 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
               <input type="text" placeholder="بحث برقم الفاتورة..." className="w-full pr-9 pl-4 py-2 bg-white border rounded-xl outline-none text-[10px] font-bold" value={logSearch} onChange={e => setLogSearch(e.target.value)}/>
            </div>
         </div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto min-w-0 max-w-full">
            <table className="w-full text-right text-[10px] font-bold">
               <thead className="bg-slate-50 text-slate-400 uppercase text-[8px] border-b">
                  <tr>
