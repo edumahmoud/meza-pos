@@ -187,9 +187,12 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
               {searchTerm && (
                 <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 z-50">
                   {products.filter(p => !p.isDeleted && (p.name.toLowerCase().includes(searchTerm.toLowerCase()) || p.code.includes(searchTerm))).slice(0, 5).map(p => (
-                    <button key={p.id} onClick={() => addToCart(p)} className="w-full p-4 flex justify-between items-center hover:bg-slate-50 border-b">
-                      <span className="font-black text-slate-700">{p.name} (رصيد: {p.stock})</span>
-                      <span className="font-black text-indigo-600 whitespace-nowrap"><Amount value={p.retailPrice}/></span>
+                    <button key={p.id} onClick={() => addToCart(p)} className="w-full px-4 py-3 flex flex-col items-stretch gap-1 hover:bg-slate-50 border-b text-right">
+                      <span className="font-black text-slate-700 text-sm leading-snug break-words">{p.name}</span>
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-400">رصيد: {p.stock}</span>
+                        <span className="font-black text-indigo-600 whitespace-nowrap text-sm"><Amount value={p.retailPrice}/></span>
+                      </span>
                     </button>
                   ))}
                 </div>

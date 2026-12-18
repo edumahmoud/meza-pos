@@ -11,6 +11,7 @@ import ProcurementPanel from './components/ProcurementPanel';
 import LedgerPanel from './components/LedgerPanel';
 import StaffPanel from './components/StaffPanel';
 import ReportsPanel from './components/ReportsPanel';
+import DashboardPanel from './components/DashboardPanel';
 import ArchivePanel from './components/ArchivePanel';
 import MessagesPanel from './components/MessagesPanel';
 import LeavesPanel from './components/LeavesPanel';
@@ -67,6 +68,7 @@ export default function App(){
     {currentView==='returns'&&<Returns invoices={pos.invoices} returns={pos.returns} onAddReturn={refund} onDeleteReturn={()=>notify('حذف المرتجعات غير متاح.','error')} onShowToast={notify} user={user} canReturn={pos.canReturn}/>}
     {currentView==='treasury'&&<LedgerPanel notify={notify}/>}
     {currentView==='staff'&&<StaffPanel user={user} notify={notify}/>}
+    {currentView==='dashboard'&&<DashboardPanel/>}
     {currentView==='reports'&&<ReportsPanel/>}
     {currentView==='archive'&&<ArchivePanel/>}
     {currentView==='messages'&&<MessagesPanel notify={notify}/>}

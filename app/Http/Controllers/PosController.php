@@ -70,6 +70,7 @@ class PosController extends Controller
                 ->select('returns.*','inv.doc_no as invoice_doc_no')->orderByDesc('returns.timestamp')->limit(500)->get()->map(fn($r)=>$this->refundRow($r,$canCost));
         }
         $views=['userProfile'];
+        if ($u->hasAnyRole(['admin','general_manager','branch_manager','supervisor']) && $branchAccess) $views[]='dashboard';
         if ($saleRole && $branchAccess) $views[]='sales';
         if ($u->hasAnyRole(Sales::RETURNS) && $branchAccess) $views[]='returns';
         if ($canCost && $branchAccess) { $views[]='inventory'; $views[]='purchases'; }

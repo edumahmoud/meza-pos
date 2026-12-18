@@ -6,6 +6,7 @@ use App\Http\Controllers\MovementController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\LeaveController;
@@ -43,6 +44,7 @@ Route::prefix('api')->middleware(\App\Http\Middleware\NoStore::class)->group(fun
         Route::patch('branches/{id}',[BranchController::class,'update'])->whereUuid('id');
         Route::delete('branches/{id}',[BranchController::class,'destroy'])->whereUuid('id');
         Route::get('reports',[ReportController::class,'summary']);
+        Route::get('dashboard',[DashboardController::class,'show']);
         Route::get('archive',[ArchiveController::class,'index']);
         Route::get('messages',[MessageController::class,'index']);
         Route::post('messages',[MessageController::class,'store']);

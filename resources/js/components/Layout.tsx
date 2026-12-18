@@ -102,7 +102,7 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-['Cairo']" dir="rtl">
       {toast && (
-        <div className={`fixed bottom-[190px] md:bottom-auto md:top-24 left-1/2 -translate-x-1/2 z-[45] pointer-events-none flex items-center gap-3 px-5 py-2.5 rounded-2xl shadow-xl border animate-in transition-all ${
+        <div className={`fixed bottom-[230px] md:bottom-auto md:top-24 left-1/2 -translate-x-1/2 z-[45] pointer-events-none flex items-center gap-3 px-5 py-2.5 rounded-2xl shadow-xl border animate-in transition-all ${
           toast.type === 'success' ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-rose-600 border-rose-500 text-white'
         }`}>
           {toast.type === 'success' ? <ShieldCheck size={18} /> : <AlertCircle size={18} />}
