@@ -185,7 +185,7 @@ export const ProductEditModal: React.FC<{ product: Product, onClose: () => void,
         </div>
         <div className="p-6 bg-slate-50 border-t flex gap-4">
            <button onClick={onClose} className="flex-1 py-4 bg-white border border-slate-200 text-slate-500 font-black rounded-xl text-xs">إلغاء</button>
-           <button onClick={handleSave} disabled={isSaving} className="flex-[2] py-4 bg-indigo-600 text-white font-black rounded-xl shadow-xl text-xs flex items-center justify-center gap-2">
+           <button onClick={handleSave} title={isSaving?'جارٍ الحفظ…':''} disabled={isSaving} className="flex-[2] py-4 bg-indigo-600 text-white font-black rounded-xl shadow-xl text-xs flex items-center justify-center gap-2">
              {isSaving ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> : <Save size={16}/>}
              حفظ التغييرات
            </button>

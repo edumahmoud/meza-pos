@@ -507,7 +507,7 @@ const Purchases: React.FC<PurchasesProps> = ({
               </div>
               <div className="p-6 bg-slate-50 border-t flex gap-4">
                  <button onClick={() => setIsPayOpen(false)} className="flex-1 py-4 bg-white text-slate-500 font-black rounded-xl text-xs">إلغاء</button>
-                 <button disabled={saving||!payPurchase} onClick={handlePaymentSubmit} className="flex-[1.5] py-4 bg-indigo-600 text-white font-black rounded-xl text-xs">تأكيد الدفع</button>
+                 <button title={!payPurchase?'اختر فاتورة توريد أولاً':''} disabled={saving||!payPurchase} onClick={handlePaymentSubmit} className="flex-[1.5] py-4 bg-indigo-600 text-white font-black rounded-xl text-xs">تأكيد الدفع</button>
               </div>
            </div>
         </div>

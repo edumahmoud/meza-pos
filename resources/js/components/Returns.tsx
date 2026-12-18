@@ -125,7 +125,7 @@ const Returns: React.FC<ReturnsProps> = ({ invoices, returns, onAddReturn, onDel
           </label>;
         })}</div>
         <p className="text-xs text-slate-500">النظام بيحسب مبلغ المرتجع بعد خصم الفاتورة.</p>
-        <button disabled={saving} onClick={()=>void processReturn()} className="px-8 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs disabled:opacity-60">{saving?'جاري تسجيل المرتجع':'تسجيل المرتجع'}</button>
+        <button title={!selectedInvoice?'اختر فاتورة أولاً':''} disabled={saving||!selectedInvoice} onClick={()=>void processReturn()} className="px-8 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs disabled:opacity-60">{saving?'جاري تسجيل المرتجع':'تسجيل المرتجع'}</button>
       </section>}
 
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">

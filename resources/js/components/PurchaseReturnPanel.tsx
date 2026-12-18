@@ -40,7 +40,7 @@ export default function PurchaseReturnPanel({purchase,alreadyReturned,onClose,on
    <footer className="p-6 bg-slate-50 border-t flex flex-wrap gap-3 items-center justify-between">
     <p className="text-xs font-bold text-slate-600">رصيد دائن عند المورد: <strong>{credit.toFixed(2)} ج.م</strong> · لا حركة نقدية في الخزينة</p>
     <div className="flex gap-3"><button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border">إلغاء</button>
-    <button disabled={busy||!chosen.length} className="px-5 py-2 rounded-xl bg-indigo-600 text-white font-black">تسجيل المرتجع</button></div>
+    <button title={!chosen.length?'حدّد كمية لصنف واحد على الأقل':''} disabled={busy||!chosen.length} className="px-5 py-2 rounded-xl bg-indigo-600 text-white font-black">تسجيل المرتجع</button></div>
    </footer>
   </div>
  </form>;
