@@ -30,6 +30,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ user, staffPayments, invoices
   const [order, setOrder] = useState<string[]>(prefs.order && prefs.order.length ? prefs.order : MENU.map(m => m.id));
   const [bottom, setBottom] = useState<string[]>(prefs.bottom || []);
   const [savingPrefs, setSavingPrefs] = useState(false);
+  const dirty = JSON.stringify({hidden, order, bottom: bottom.slice(0,4)}) !== JSON.stringify({hidden: prefs.hidden || [], order: prefs.order && prefs.order.length ? prefs.order : MENU.map(m=>m.id), bottom: (prefs.bottom || []).slice(0,4)});
   const move = (id: string, dir: -1 | 1) => {
     const i = order.indexOf(id); if (i === -1) return;
     const j = i + dir; if (j < 0 || j >= order.length) return;
@@ -110,7 +111,10 @@ const UserProfile: React.FC<UserProfileProps> = ({ user, staffPayments, invoices
          <section className="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-5 md:p-6 mb-6 space-y-4">
            <div className="flex items-center justify-between gap-3">
              <h3 className="font-black text-sm flex items-center gap-2"><Settings size={16}/> تخصيص القائمة والواجهة</h3>
-             <button onClick={()=>void savePrefs()} disabled={savingPrefs} className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-black disabled:opacity-50">{savingPrefs?'جارٍ الحفظ…':'حفظ التخصيص'}</button>
+             <div className="flex items-center gap-2">
+               {dirty&&<span className="text-[10px] font-black text-amber-600">فيه تغييرات مش محفوظة</span>}
+               <button onClick={()=>void savePrefs()} disabled={savingPrefs||!dirty} className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-black disabled:opacity-50">{savingPrefs?'جارٍ الحفظ…':'حفظ التخصيص'}</button>
+             </div>
            </div>
            <p className="text-[10px] font-bold text-slate-400">رتّب الأقسام، أخفِ اللي مش محتاجه، واختار 4 عناصر للقائمة السفلية. الإعداد بيتحفظ على حسابك ويفضل بعد إعادة الدخول.</p>
            <ul className="divide-y">
