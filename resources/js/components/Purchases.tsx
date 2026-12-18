@@ -145,7 +145,11 @@ const Purchases: React.FC<PurchasesProps> = ({
     setSaving(true);
     try{
       if(editingSupplier)await onEditSupplier(editingSupplier,supName.trim(),supPhone.trim(),supTax.trim());
-      else await onAddSupplier(supName.trim(),supPhone.trim()||undefined,supTax.trim()||undefined);
+      else {
+        const created=await onAddSupplier(supName.trim(),supPhone.trim()||undefined,supTax.trim()||undefined);
+        const newId=created?.supplier?.id ?? created?.id;
+        if(newId) setSelectedSupId(newId);
+      }
       setIsSupOpen(false);setEditingSupplier(null);setSupName('');setSupPhone('');setSupTax('');onShowToast('تم حفظ المورد.','success');
     }catch(err){onShowToast(err instanceof Error?err.message:'لم يتم حفظ المورد.','error');}
     finally{setSaving(false);}
@@ -452,7 +456,7 @@ const Purchases: React.FC<PurchasesProps> = ({
                       <h4 className="text-xl font-black text-slate-900">{cart.length} <span className="text-[10px]">صنف</span></h4>
                    </div>
                 </div>
-                <button onClick={handleSavePurchase} disabled={saving || cart.length === 0 || !selectedSupId} className="w-full md:w-auto px-10 py-3.5 bg-indigo-600 text-white font-black rounded-xl shadow-lg flex items-center justify-center gap-3 hover:bg-indigo-700 transition-all disabled:opacity-50 active:scale-95">
+                <button onClick={handleSavePurchase} title={!selectedSupId?'اختر المورد أولاً':cart.length===0?'أضف صنفاً للسلة':''} disabled={saving || cart.length === 0 || !selectedSupId} className="w-full md:w-auto px-10 py-3.5 bg-indigo-600 text-white font-black rounded-xl shadow-lg flex items-center justify-center gap-3 hover:bg-indigo-700 transition-all disabled:opacity-50 active:scale-95">
                   <Save size={18}/> اعتماد السند
                 </button>
              </div>
@@ -515,8 +519,8 @@ const Purchases: React.FC<PurchasesProps> = ({
             <div className="p-6 bg-slate-800 text-white flex justify-between items-center shrink-0"><h3 className="font-black text-sm flex items-center gap-2"><UserPlus size={20}/> {editingSupplier?'تعديل المورد':'تسجيل مورد جديد'}</h3><button onClick={() => setIsSupOpen(false)} className="p-2 hover:bg-white/10 rounded-xl"><X size={24}/></button></div>
             <div className="p-8 space-y-4">
                <div className="space-y-1.5"><label className="text-[10px] font-black text-slate-400 uppercase mr-1">اسم المورد / الشركة</label><input type="text" className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-xs" value={supName} onChange={e=>setSupName(e.target.value)}/></div>
-               <div className="space-y-1.5"><label className="text-[10px] font-black text-slate-400 uppercase mr-1">رقم الهاتف</label><input type="text" className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-xs" value={supPhone} onChange={e=>setSupPhone(e.target.value)}/></div>
-               <div className="space-y-1.5"><label className="text-[10px] font-black text-slate-400 uppercase mr-1">الرقم الضريبي</label><input type="text" className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-xs" value={supTax} onChange={e=>setSupTax(e.target.value)} placeholder="000-000-000"/></div>
+               <div className="space-y-1.5"><label htmlFor="sup-phone" className="text-[10px] font-black text-slate-400 uppercase mr-1">رقم الهاتف (11 رقم)</label><input id="sup-phone" inputMode="tel" dir="ltr" placeholder="01xxxxxxxxx" type="tel" className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-xs text-right" value={supPhone} onChange={e=>setSupPhone(e.target.value)}/></div>
+               <div className="space-y-1.5"><label htmlFor="sup-tax" className="text-[10px] font-black text-slate-400 uppercase mr-1">الرقم الضريبي (اختياري)</label><input id="sup-tax" dir="ltr" inputMode="numeric" className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-xs text-right" value={supTax} onChange={e=>setSupTax(e.target.value)} placeholder="123-456-789"/></div>
             </div>
             <div className="p-6 bg-slate-50 border-t flex gap-4 shrink-0"><button onClick={()=>setIsSupOpen(false)} className="flex-1 py-4 bg-white border border-slate-200 text-slate-500 font-black rounded-xl text-xs">إلغاء</button><button disabled={saving} onClick={saveSupplier} className="flex-[2] py-4 bg-indigo-600 text-white rounded-xl text-xs font-black">حفظ المورد</button></div>
           </div>
