@@ -14,7 +14,7 @@ class CatalogController extends Controller
 {
     const MANAGERS=['admin','general_manager'];
     const READERS=['admin','general_manager','branch_manager','supervisor','storekeeper'];
-    public function __construct(private Scope $scope) {}
+    public function __construct(private Scope $scope, private \App\Services\Ledger $ledger) {}
 
     private function manage(User $actor): void
     {
@@ -83,8 +83,19 @@ class CatalogController extends Controller
         $this->manage($request->user());
         $data=$request->validate(['code'=>['required','string','max:80','regex:/^[A-Za-z0-9._ -]+$/',Rule::unique('products','code')],
             'name'=>'required|string|max:160','description'=>'nullable|string|max:1500','retail_price'=>'required|numeric|min:0|max:10000000|decimal:0,2',
-            'low_stock_threshold'=>'sometimes|required|integer|min:0|max:100000']);
-        $id=(string)Str::uuid(); DB::table('products')->insert(['id'=>$id,'wholesale_price'=>0,'stock'=>0]+$data);
+            'low_stock_threshold'=>'sometimes|required|integer|min:0|max:100000',
+            'opening_stock'=>'sometimes|integer|min:0|max:1000000',
+            'cost_price'=>'sometimes|numeric|min:0|max:10000000|decimal:0,2']);
+        $opening=(int)($data['opening_stock']??0);
+        $cost=(float)($data['cost_price']??0);
+        unset($data['opening_stock'],$data['cost_price']);
+        $id=(string)Str::uuid();
+        DB::transaction(function () use ($request,$data,$id,$opening,$cost) {
+            DB::table('products')->insert(['id'=>$id,'wholesale_price'=>$cost,'stock'=>$opening]+$data);
+            if ($opening > 0) {
+                $this->ledger->stock($request->user(),$id,'opening',$id,$opening,(int) round($cost*100*$opening));
+            }
+        },3);
         return ['id'=>$id];
     }
 

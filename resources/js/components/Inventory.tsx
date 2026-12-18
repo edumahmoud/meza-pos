@@ -244,10 +244,10 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
 
   const [busy,setBusy]=useState(false);
   const [deleteError,setDeleteError]=useState('');
-  const [newProduct,setNewProduct]=useState<{name:string;code:string;description:string;retail_price:number}|null>(null);
+  const [newProduct,setNewProduct]=useState<{name:string;code:string;description:string;retail_price:number;opening_stock:number;cost_price:number}|null>(null);
   const handleDeleteSubmit=async()=>{
-    if(busy||!confirmDelete)return;
-    const reason=confirmDelete.reason.trim()||'أرشفة من الواجهة';
+    if(busy||!confirmDelete||!confirmDelete.reason.trim())return;
+    const reason=confirmDelete.reason.trim();
     setDeleteError('');setBusy(true);
     try{await onDeleteProduct(confirmDelete.id,reason,user);onShowToast?.('تمت أرشفة الصنف.','success');setConfirmDelete(null);}
     catch(err){setDeleteError(err instanceof Error?err.message:'تعذرت الأرشفة.');}
@@ -255,7 +255,7 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
   };
   return (
     <div className="space-y-8 animate-in font-['Cairo'] pb-12 select-text" dir="rtl">
-      {onCreateProduct&&<div><button className="bg-indigo-600 text-white rounded-xl p-3 font-black" onClick={()=>setNewProduct({name:'',code:'',description:'',retail_price:0})}>إضافة صنف</button></div>}
+      {onCreateProduct&&<div><button className="bg-indigo-600 text-white rounded-xl p-3 font-black" onClick={()=>setNewProduct({name:'',code:'',description:'',retail_price:0,opening_stock:0,cost_price:0})}>إضافة صنف</button></div>}
       {newProduct&&onCreateProduct&&<form className="bg-white border rounded-3xl p-5 grid grid-cols-1 md:grid-cols-2 gap-3" onSubmit={async e=>{
         e.preventDefault();setBusy(true);try{await onCreateProduct(newProduct);setNewProduct(null);onShowToast?.('تم إضافة الصنف. سجّل توريدًا لإضافة المخزون.','success');}
         catch(err){onShowToast?.(err instanceof Error?err.message:'تعذر إضافة الصنف.','error');}finally{setBusy(false);}
@@ -263,6 +263,8 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
       <label>الكود / الباركود<input className="block border rounded-xl p-2 w-full" required dir="ltr" value={newProduct.code} onChange={e=>setNewProduct({...newProduct,code:e.target.value})}/></label>
       <label>سعر البيع<input className="block border rounded-xl p-2 w-full" required type="number" step="0.01" min="0" value={newProduct.retail_price} onChange={e=>setNewProduct({...newProduct,retail_price:Number(e.target.value)})}/></label>
       <label>وصف<input className="block border rounded-xl p-2 w-full" value={newProduct.description} onChange={e=>setNewProduct({...newProduct,description:e.target.value})}/></label>
+      <label>الرصيد الافتتاحي<input className="block border rounded-xl p-2 w-full" type="number" min="0" step="1" inputMode="numeric" value={newProduct.opening_stock||''} onChange={e=>setNewProduct({...newProduct,opening_stock:Number(e.target.value)})} placeholder="0"/></label>
+      <label>تكلفة الوحدة (اختياري)<input className="block border rounded-xl p-2 w-full" type="number" min="0" step="0.01" inputMode="decimal" value={newProduct.cost_price||''} onChange={e=>setNewProduct({...newProduct,cost_price:Number(e.target.value)})} placeholder="0.00"/></label>
       <div className="flex gap-3"><button disabled={busy} className="bg-indigo-600 text-white px-4 py-2 rounded-xl disabled:opacity-60 flex items-center gap-2">{busy&&<span className="w-3 h-3 rounded-full border-2 border-white/40 border-t-white animate-spin"/>}{busy?'جارٍ الحفظ…':'حفظ الصنف'}</button><button type="button" onClick={()=>setNewProduct(null)}>إلغاء</button></div></form>}
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-4">
         <StatCard label="قيمة المخزون (جملة)" tone="indigo" icon={Landmark} value={<Amount value={stats.totalValue}/>}/>
@@ -366,11 +368,11 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
                 <p className="text-slate-500 text-[10px] font-bold mt-2">يُسجَّل الحذف في الأرشيف بعد ما يوافق السيرفر.</p>
              </div>
              <div className="p-8 space-y-4">
-                <textarea autoFocus className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none font-bold text-xs h-28" placeholder="سبب الحذف (اختياري)" value={confirmDelete.reason} onChange={e => setConfirmDelete({...confirmDelete, reason: e.target.value})} />
+                <textarea autoFocus className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none font-bold text-xs h-28" placeholder="سبب الحذف..." value={confirmDelete.reason} onChange={e => setConfirmDelete({...confirmDelete, reason: e.target.value})} />
                 {deleteError&&<p role="alert" className="text-[11px] font-black text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-3 py-2">{deleteError}</p>}
                 <div className="flex gap-3">
                   <button onClick={() => setConfirmDelete(null)} className="flex-1 py-4 bg-slate-100 text-slate-500 font-black rounded-xl text-xs">تراجع</button>
-                  <button onClick={handleDeleteSubmit} disabled={busy} className="flex-[2] py-4 bg-rose-600 text-white font-black rounded-xl shadow-xl text-xs disabled:opacity-50 flex items-center justify-center gap-2">{busy&&<span className="w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin"/>}{busy?'جارٍ الأرشفة…':'أرشفة وحذف'}</button>
+                  <button onClick={handleDeleteSubmit} disabled={busy||!confirmDelete.reason.trim()} className="flex-[2] py-4 bg-rose-600 text-white font-black rounded-xl shadow-xl text-xs disabled:opacity-50 flex items-center justify-center gap-2">{busy&&<span className="w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin"/>}{busy?'جارٍ الأرشفة…':'أرشفة وحذف'}</button>
                 </div>
              </div>
           </div>

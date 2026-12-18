@@ -134,23 +134,6 @@ const Settings: React.FC<SettingsProps> = ({ onShowToast,settings,onSettings }) 
         </div>
       </div>
 
-      <div className="bg-white rounded-[3rem] border border-slate-100 shadow-sm overflow-hidden">
-        <div className="p-8 border-b bg-rose-50/30 flex items-center gap-3">
-          <ShieldAlert className="text-rose-600" size={20} />
-          <h4 className="font-black text-sm text-slate-800">إجراءات سيادية: تصفير النظام</h4>
-        </div>
-        <div className="p-8 space-y-8">
-          <div className="bg-amber-50 p-6 rounded-3xl border border-amber-100 flex items-start gap-4">
-             <AlertTriangle className="text-amber-500 shrink-0 mt-1" size={20} />
-             <div className="text-xs font-bold text-amber-800 leading-relaxed uppercase">تنبيه سيادي: العمليات أدناه ستقوم بمسح البيانات نهائياً من السحابة. لا يمكن التراجع عن هذه الخطوة.</div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <button onClick={() => setResetOptions({...resetOptions, localStorage: !resetOptions.localStorage})} className={`p-6 rounded-[2rem] border-2 transition-all flex items-center gap-4 text-right ${resetOptions.localStorage ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-100 bg-slate-50 hover:border-slate-200'}`}><Smartphone className={resetOptions.localStorage ? 'text-indigo-600' : 'text-slate-400'} size={24} /><div><p className="font-black text-xs text-slate-800">مسح الذاكرة المحلية</p><p className="text-[9px] font-bold text-slate-400 uppercase">Cache & Session Data</p></div></button>
-            <button onClick={() => setResetOptions({...resetOptions, fullDatabase: !resetOptions.fullDatabase})} className={`p-6 rounded-[2rem] border-2 transition-all flex items-center gap-4 text-right ${resetOptions.fullDatabase ? 'border-rose-700 bg-rose-100/50' : 'border-slate-100 bg-slate-50 hover:border-slate-200'}`}><Trash2 className={resetOptions.fullDatabase ? 'text-rose-700' : 'text-slate-400'} size={24} /><div><p className="font-black text-xs text-rose-800 uppercase tracking-tighter">Factory Reset (Full Cloud Wipe)</p><p className="text-[9px] font-bold text-rose-400 uppercase">مسح شامل لكافة السجلات</p></div></button>
-          </div>
-        </div>
-        <div className="p-8 bg-slate-50 flex justify-center border-t border-slate-100"><button title={!Object.values(resetOptions).some(v => v)?'اختر قسم واحد على الأقل من فوق':''} disabled={!Object.values(resetOptions).some(v => v)} onClick={() => setIsConfirming(true)} className="px-12 py-4 bg-rose-600 text-white font-black rounded-2xl shadow-xl hover:bg-rose-700 transition-all active:scale-95 flex items-center gap-3 disabled:opacity-50"><RefreshCcw size={18} /> تصفير الأقسام المختارة</button></div>
-      </div>
 
       {isConfirming && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[1100] flex items-center justify-center p-4">

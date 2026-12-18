@@ -53,19 +53,7 @@ export default function App(){
     return ()=>window.removeEventListener('meeza:unauthorized', onUnauthorized);
   },[]);
   const [sessionNotice,setSessionNotice]=useState('');
-  useEffect(()=>{
-    const onTap=(e:PointerEvent)=>{
-      const el=document.elementFromPoint(e.clientX,e.clientY) as HTMLElement|null;
-      const btn=el?.closest('button') as HTMLButtonElement|null;
-      if(!btn || !btn.disabled) return;
-      const why=btn.getAttribute('title') || btn.getAttribute('data-why') || 'الزر غير متاح الآن — كمّل البيانات المطلوبة أولاً.';
-      window.dispatchEvent(new CustomEvent('meeza:disabled-tap',{detail:{why}}));
-    };
-    const onWhy=(e:Event)=>{ const why=(e as CustomEvent).detail?.why; if(why) notify(why,'error'); };
-    document.addEventListener('pointerdown',onTap,true);
-    window.addEventListener('meeza:disabled-tap',onWhy);
-    return ()=>{ document.removeEventListener('pointerdown',onTap,true); window.removeEventListener('meeza:disabled-tap',onWhy); };
-  },[]);
+
   const logout=async()=>{
     setUser(null);setReset(false);setPos(null);setSelected(null);setStartupError('');
     try{await api('session','DELETE');}catch{/* local state is already cleared; the server session expires on its own */}
