@@ -22,6 +22,7 @@ class User extends Authenticatable
             'phoneNumber'=>$this->phone_number, 'role'=>$this->getRoleNames()->first(),
             'branchId'=>$this->branch_id, 'salary'=>(float)$this->salary,
             'hasPerformanceTracking'=>$this->has_performance_tracking, 'createdAt'=>strtotime($this->created_at)*1000,
-            'daysWorkedAccumulated'=>$this->days_worked_accumulated, 'totalDaysWorked'=>$this->total_days_worked];
+            'daysWorkedAccumulated'=>$this->days_worked_accumulated, 'totalDaysWorked'=>$this->total_days_worked,
+            'uiPrefs'=>json_decode($this->ui_prefs ?? 'null', true)];
     }
 }

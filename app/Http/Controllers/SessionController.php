@@ -19,6 +19,17 @@ class SessionController extends Controller
         return ['user'=>$user->publicProfile(),'csrf'=>csrf_token()];
     }
 
+    /** Per-user menu and bottom-bar layout, kept on the user row so it follows them across devices. */
+    public function savePreferences(Request $request): array
+    {
+        $data=$request->validate(['hidden'=>'array','hidden.*'=>'string|max:40','order'=>'array','order.*'=>'string|max:40',
+            'bottom'=>'array|max:4','bottom.*'=>'string|max:40']);
+        $user=$request->user();
+        $user->ui_prefs=json_encode($data, JSON_UNESCAPED_UNICODE);
+        $user->save();
+        return ['uiPrefs'=>$data];
+    }
+
     public function login(Request $request): array
     {
         $input=$request->validate(['username'=>'required|string|max:120','password'=>'required|string|max:1024']);

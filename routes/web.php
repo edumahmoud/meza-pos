@@ -21,6 +21,7 @@ Route::prefix('api')->middleware(\App\Http\Middleware\NoStore::class)->group(fun
         Route::delete('session',[SessionController::class,'logout']);
         Route::post('session/reset',[SessionController::class,'reset'])->middleware('throttle:8,1');
         Route::patch('profile',[SessionController::class,'changeProfile'])->middleware('throttle:10,1');
+        Route::patch('preferences',[SessionController::class,'savePreferences'])->middleware('throttle:30,1');
         Route::get('suppliers',[CatalogController::class,'suppliers']);
         Route::post('suppliers',[CatalogController::class,'createSupplier']);
         Route::patch('suppliers/{id}',[CatalogController::class,'changeSupplier'])->whereUuid('id');

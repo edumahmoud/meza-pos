@@ -41,7 +41,7 @@ export default function StaffPanel({user,notify}:Props){
    <p className="text-sm">كلمة المرور المؤقتة: <strong dir="ltr">{credential.temporary_password}</strong></p>
    <p className="text-xs text-amber-800 mt-2">سلّمها للموظف؛ سيجبر على تغييرها عند أول دخول.</p>
    <button className="mt-3 text-xs font-black underline" onClick={()=>setCredential(null)}>تم</button></section>}
-  {form&&<form className="bg-white border rounded-[2rem] p-6 grid md:grid-cols-2 gap-4" onSubmit={e=>{e.preventDefault();void run(async()=>{
+  {form&&<form className="bg-white border rounded-[2rem] p-6 pb-40 md:pb-6 grid md:grid-cols-2 gap-4" onSubmit={e=>{e.preventDefault();void run(async()=>{
     const res=await api<{username:string;temporary_password:string}>('staff','POST',{...form,salary:Number(form.salary)});
     setCredential(res);setForm(null);},'تم إنشاء الموظف.');}}>
    <label>الاسم<input required className="block w-full border rounded-xl p-2" value={form.full_name} onChange={e=>setForm({...form,full_name:e.target.value})}/></label>
@@ -55,16 +55,16 @@ export default function StaffPanel({user,notify}:Props){
    <label>العنوان<input className="block w-full border rounded-xl p-2" value={form.address??''} onChange={e=>setForm({...form,address:e.target.value})}/></label>
    <label>ملاحظات<input className="block w-full border rounded-xl p-2" value={form.notes??''} onChange={e=>setForm({...form,notes:e.target.value})}/></label>
    <label className="flex items-center gap-3"><input type="checkbox" checked={form.is_active!==false} onChange={e=>setForm({...form,is_active:e.target.checked})}/> الحساب نشط</label>
-   <div className="flex gap-3 items-end"><button disabled={busy} className="bg-indigo-600 text-white rounded-xl px-4 py-2">حفظ</button><button type="button" onClick={()=>setForm(null)}>إلغاء</button></div>
+   <div className="flex gap-3 items-end pt-2"><button disabled={busy} className="bg-indigo-600 text-white rounded-xl px-4 py-2">حفظ</button><button type="button" onClick={()=>setForm(null)}>إلغاء</button></div>
   </form>}
-  {branch&&data.canManageBranches&&<form className="bg-white border rounded-[2rem] p-6 grid md:grid-cols-3 gap-4" onSubmit={e=>{e.preventDefault();void run(async()=>{await api('branches','POST',branch);setBranch(null);},'تم إنشاء الفرع.');}}>
+  {branch&&data.canManageBranches&&<form className="bg-white border rounded-[2rem] p-6 pb-40 md:pb-6 grid md:grid-cols-3 gap-4" onSubmit={e=>{e.preventDefault();void run(async()=>{await api('branches','POST',branch);setBranch(null);},'تم إنشاء الفرع.');}}>
    <label>اسم الفرع<input required className="block w-full border rounded-xl p-2" value={branch.name} onChange={e=>setBranch({...branch,name:e.target.value})}/></label>
    <label>الموقع<input className="block w-full border rounded-xl p-2" value={branch.location} onChange={e=>setBranch({...branch,location:e.target.value})}/></label>
    <label>الهاتف<input className="block w-full border rounded-xl p-2" dir="ltr" placeholder="01xxxxxxxxx" value={branch.phone} onChange={e=>setBranch({...branch,phone:e.target.value})}/></label>
    <label>كود الفرع<input className="block w-full border rounded-xl p-2" dir="ltr" placeholder="BR-01" value={branch.operational_number??''} onChange={e=>setBranch({...branch,operational_number:e.target.value})}/></label>
    <label>المسؤول<input className="block w-full border rounded-xl p-2" value={branch.manager_name??''} onChange={e=>setBranch({...branch,manager_name:e.target.value})}/></label>
    <label>العنوان<input className="block w-full border rounded-xl p-2" value={branch.address??''} onChange={e=>setBranch({...branch,address:e.target.value})}/></label>
-   <div className="flex gap-3"><button disabled={busy} className="bg-indigo-600 text-white rounded-xl px-4 py-2">حفظ الفرع</button><button type="button" onClick={()=>setBranch(null)}>إلغاء</button></div>
+   <div className="flex gap-3 pt-2"><button disabled={busy} className="bg-indigo-600 text-white rounded-xl px-4 py-2">حفظ الفرع</button><button type="button" onClick={()=>setBranch(null)}>إلغاء</button></div>
   </form>}
   <section className="bg-white border rounded-[2rem] overflow-x-auto min-w-0 max-w-full">
    <h3 className="font-black p-5 border-b">الموظفون</h3>

@@ -256,17 +256,18 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
   return (
     <div className="space-y-8 animate-in font-['Cairo'] pb-12 select-text" dir="rtl">
       {onCreateProduct&&<div><button className="bg-indigo-600 text-white rounded-xl p-3 font-black" onClick={()=>setNewProduct({name:'',code:'',description:'',retail_price:0,opening_stock:0,cost_price:0})}>إضافة صنف</button></div>}
-      {newProduct&&onCreateProduct&&<form className="bg-white border rounded-3xl p-5 grid grid-cols-1 md:grid-cols-2 gap-3" onSubmit={async e=>{
+      {newProduct&&onCreateProduct&&<form className="bg-white border rounded-3xl p-5 pb-40 md:pb-5 grid grid-cols-1 md:grid-cols-2 gap-3" onSubmit={async e=>{
         e.preventDefault();setBusy(true);try{await onCreateProduct(newProduct);setNewProduct(null);onShowToast?.('تم إضافة الصنف. سجّل توريدًا لإضافة المخزون.','success');}
         catch(err){onShowToast?.(err instanceof Error?err.message:'تعذر إضافة الصنف.','error');}finally{setBusy(false);}
       }}><label>اسم الصنف<input className="block border rounded-xl p-2 w-full" required aria-label="اسم الصنف الجديد" value={newProduct.name} onChange={e=>setNewProduct({...newProduct,name:e.target.value})}/></label>
-      <label>الكود / الباركود<input className="block border rounded-xl p-2 w-full" required dir="ltr" value={newProduct.code} onChange={e=>setNewProduct({...newProduct,code:e.target.value})}/></label>
+      <label>الكود (يتولّد حسب الفئة)<input className="block border rounded-xl p-2 w-full" dir="ltr" placeholder="TOO-0001" value={(newProduct as any).code??''} onChange={e=>setNewProduct({...newProduct,code:e.target.value} as any)}/></label>
+      <label>الباركود (13 رقم — يتولّد تلقائي)<input className="block border rounded-xl p-2 w-full" dir="ltr" inputMode="numeric" placeholder="يُولَّد تلقائيًا" value={(newProduct as any).barcode??''} onChange={e=>setNewProduct({...newProduct,barcode:e.target.value} as any)}/></label>
       <label>سعر البيع<input className="block border rounded-xl p-2 w-full" required type="number" step="0.01" min="0" value={newProduct.retail_price} onChange={e=>setNewProduct({...newProduct,retail_price:Number(e.target.value)})}/></label>
       <label>الفئة<input className="block border rounded-xl p-2 w-full" value={(newProduct as any).category??''} onChange={e=>setNewProduct({...newProduct,category:e.target.value} as any)} placeholder="مثال: أدوات"/></label>
       <label>وصف<input className="block border rounded-xl p-2 w-full" value={newProduct.description} onChange={e=>setNewProduct({...newProduct,description:e.target.value})}/></label>
       <label>الرصيد الافتتاحي<input className="block border rounded-xl p-2 w-full" type="number" min="0" step="1" inputMode="numeric" value={newProduct.opening_stock||''} onChange={e=>setNewProduct({...newProduct,opening_stock:Number(e.target.value)})} placeholder="0"/></label>
       <label>تكلفة الوحدة (اختياري)<input className="block border rounded-xl p-2 w-full" type="number" min="0" step="0.01" inputMode="decimal" value={newProduct.cost_price||''} onChange={e=>setNewProduct({...newProduct,cost_price:Number(e.target.value)})} placeholder="0.00"/></label>
-      <div className="flex gap-3"><button disabled={busy} className="bg-indigo-600 text-white px-4 py-2 rounded-xl disabled:opacity-60 flex items-center gap-2">{busy&&<span className="w-3 h-3 rounded-full border-2 border-white/40 border-t-white animate-spin"/>}{busy?'جارٍ الحفظ…':'حفظ الصنف'}</button><button type="button" onClick={()=>setNewProduct(null)}>إلغاء</button></div></form>}
+      <div className="flex gap-3 pt-2"><button disabled={busy} className="bg-indigo-600 text-white px-4 py-2 rounded-xl disabled:opacity-60 flex items-center gap-2">{busy&&<span className="w-3 h-3 rounded-full border-2 border-white/40 border-t-white animate-spin"/>}{busy?'جارٍ الحفظ…':'حفظ الصنف'}</button><button type="button" onClick={()=>setNewProduct(null)}>إلغاء</button></div></form>}
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-4">
         <StatCard label="قيمة المخزون (جملة)" tone="indigo" icon={Landmark} value={<Amount value={stats.totalValue}/>}/>
         <StatCard label="عدد الأصناف" tone="sky" icon={Hash} value={<>{num(stats.count)} صنف</>}/>

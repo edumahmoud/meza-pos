@@ -60,7 +60,7 @@ const Returns: React.FC<ReturnsProps> = ({ invoices, returns, onAddReturn, onDel
       || active.find(i => String(i.docNo ?? '').padStart(4, '0') === q)
       || active.find(i => String(i.docNo ?? '').startsWith(q));
     if (inv) { setSelectedInvoice(inv); setReturnItems({}); }
-    else { onShowToast?.("لم يتم العثور على فاتورة نشطة بهذا الرقم", "error"); }
+    else { onShowToast?.("لم يتم العثور على فاتورة نشطة بهذا الرقم", "error"); setInvoiceId(''); setSelectedInvoice(null); }
   };
 
   const processReturn = async () => {
