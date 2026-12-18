@@ -226,7 +226,7 @@ const Purchases: React.FC<PurchasesProps> = ({
                           </div>
                           <div className="flex justify-between items-end pt-2 border-t border-slate-200/50 mt-2">
                              <p className="text-xs font-black text-slate-700">{p.totalAmount.toLocaleString()} ج.م</p>
-                             {onPurchaseReturn&&<button className="rounded-lg border px-2 py-1" onClick={()=>onPurchaseReturn(p)}>مرتجع توريد</button>}
+                             {onPurchaseReturn&&<button title="تسجيل مرتجع توريد لهذا السند" aria-label="مرتجع توريد" className="rounded-lg border px-2 py-1" onClick={()=>onPurchaseReturn(p)}>مرتجع توريد</button>}
                              {p.notes && <p className="text-[9px] text-slate-400 truncate max-w-[150px]">"{p.notes}"</p>}
                           </div>
                        </div>
@@ -280,7 +280,9 @@ const Purchases: React.FC<PurchasesProps> = ({
                 <thead className="bg-slate-50 text-slate-500 font-black uppercase text-[8px] border-b"><tr><th className="px-8 py-5">رقم السند</th><th className="px-8 py-5">المورد</th><th className="px-8 py-5 text-center">الإجمالي</th><th className="px-8 py-5 text-center">الحالة</th><th className="px-8 py-5 text-center">التاريخ</th></tr></thead>
                 <tbody className="divide-y divide-slate-50 font-bold">{purchases.filter(p=>!p.isDeleted).map(p => (
                     <tr key={p.id} className="hover:bg-slate-50/50 transition-all">
-                      <td className="px-8 py-4 text-indigo-600 cursor-pointer" onClick={() => copyToClipboard(String(p.docNo ?? ''), onShowToast)}>#{p.docNo ?? '—'}</td>
+                      <td className="px-8 py-4">
+                        <button title="فتح المورد وسنداته ومرتجعات التوريد" aria-label={`فتح المورد لسند ${p.docNo ?? ''}`} onClick={() => setViewingSupplierId(p.supplierId)} className="text-indigo-600 font-black underline decoration-dotted underline-offset-4">#{p.docNo ?? '—'}</button>
+                      </td>
                       <td className="px-8 py-4">{p.supplierName}</td>
                       <td className="px-8 py-4 text-center font-black">{p.totalAmount.toLocaleString()} ج.م</td>
                       <td className="px-8 py-4 text-center">
