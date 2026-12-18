@@ -47,7 +47,16 @@ export default function App(){
   useEffect(()=>{api<Session>('session').then(r=>{setReset(!!r.resetRequired);setUser(r.user);}).catch(e=>setStartupError(e.message)).finally(()=>setBoot(false));},[]);
   useEffect(()=>{if(user) void refresh().catch(e=>setStartupError(e.message));},[user?.id,refresh]);
   const login=(next:User)=>{setStartupError('');setReset(false);setUser(next);};
-  const logout=async()=>{try{await api('session','DELETE');setUser(null);setReset(false);setPos(null);setSelected(null);setStartupError('');}catch(e){notify(e instanceof Error?e.message:'تعذر تسجيل الخروج','error');}};
+  useEffect(()=>{
+    const onUnauthorized=()=>{ setUser(null); setPos(null); setSelected(null); setReset(false); };
+    window.addEventListener('meeza:unauthorized', onUnauthorized);
+    return ()=>window.removeEventListener('meeza:unauthorized', onUnauthorized);
+  },[]);
+  const logout=async()=>{
+    setUser(null);setReset(false);setPos(null);setSelected(null);setStartupError('');
+    try{await api('session','DELETE');}catch{/* local state is already cleared; the server session expires on its own */}
+    try{window.history.replaceState(null,'','/');}catch{/* ignore */}
+  };
   if(startupError)return <div dir="rtl" role="alert" className="p-8 text-rose-700">{startupError} <button onClick={()=>location.reload()} className="underline">أعد التحميل</button></div>;
   if(boot || (user&&!pos))return <div className="min-h-screen grid place-items-center"><Loader2 className="animate-spin text-indigo-600" size={46}/></div>;
   if(reset)return <Reset onComplete={login} onCancel={()=>void logout()}/>;

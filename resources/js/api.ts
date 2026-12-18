@@ -8,7 +8,10 @@ export async function api<T>(path: string, method='GET', body?: unknown): Promis
   if (typeof data.csrf==='string') csrf=data.csrf;
   if (!response.ok) {
     if(response.status===419){await api('session').catch(()=>{}); throw new Error('انتهت صلاحية الطلب. جرّب مرة أخرى.');}
-    if(response.status===401) throw new Error('سجّل الدخول مرة أخرى.');
+    if(response.status===401){
+      if(!location.pathname.includes('/login')){ try{ window.dispatchEvent(new Event('meeza:unauthorized')); }catch{/* ignore */} }
+      throw new Error('سجّل الدخول مرة أخرى.');
+    }
     throw new Error(data.message || 'لم يتم حفظ الطلب.');
   }
   return data as T;
