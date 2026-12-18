@@ -55,7 +55,7 @@ class PosController extends Controller
         if ($branchAccess && ($saleRole || $canCost)) {
             $stock=DB::table('branch_stocks')->where('branch_id',$u->branch_id)->get()->keyBy('product_id');
             $products=DB::table('products')->where('is_deleted',false)->orderBy('name')->limit(1000)->get()->map(fn($p)=>[
-                'id'=>$p->id,'code'=>$p->code,'name'=>$p->name,'description'=>$p->description,'wholesalePrice'=>$canCost&&($stock->get($p->id)?->quantity??0)>0?round($stock->get($p->id)->value_cents/$stock->get($p->id)->quantity/100,4):0,
+                'id'=>$p->id,'code'=>$p->code,'barcode'=>$p->barcode,'category'=>$p->category,'name'=>$p->name,'description'=>$p->description,'wholesalePrice'=>$canCost&&($stock->get($p->id)?->quantity??0)>0?round($stock->get($p->id)->value_cents/$stock->get($p->id)->quantity/100,4):0,
                 'retailPrice'=>(float)$p->retail_price,'stock'=>(float)($stock->get($p->id)?->quantity??0),'lowStockThreshold'=>(int)$p->low_stock_threshold,
             ]);
         }

@@ -81,11 +81,26 @@ class CatalogController extends Controller
     public function createProduct(Request $request): array
     {
         $this->manage($request->user());
-        $data=$request->validate(['code'=>['required','string','max:80','regex:/^[A-Za-z0-9._ -]+$/',Rule::unique('products','code')],
+        $data=$request->validate(['code'=>['nullable','string','max:80','regex:/^[A-Za-z0-9._ -]+$/',Rule::unique('products','code')],
+            'barcode'=>'nullable|string|max:40|unique:products,barcode','category'=>'nullable|string|max:80',
             'name'=>'required|string|max:160','description'=>'nullable|string|max:1500','retail_price'=>'required|numeric|min:0|max:10000000|decimal:0,2',
             'low_stock_threshold'=>'sometimes|required|integer|min:0|max:100000',
             'opening_stock'=>'sometimes|integer|min:0|max:1000000',
             'cost_price'=>'sometimes|numeric|min:0|max:10000000|decimal:0,2']);
+        // Auto code: <CATEGORY PREFIX>-<sequence> and a unique numeric barcode, so every product is scannable on creation.
+        $category=trim((string)($data['category']??''));
+        $prefix=$category!=='' ? strtoupper(substr(preg_replace('/[^A-Za-z0-9]/','',$category)!=='' ? preg_replace('/[^A-Za-z0-9]/','',$category) : 'GEN',0,3)) : 'GEN';
+        if (empty($data['code'])) {
+            $seq=(int) DB::table('products')->where('code','like',$prefix.'-%')->count()+1;
+            do { $candidate=sprintf('%s-%04d',$prefix,$seq); $seq++; }
+            while (DB::table('products')->where('code',$candidate)->exists());
+            $data['code']=$candidate;
+        }
+        if (empty($data['barcode'])) {
+            do { $barcode=(string) random_int(2000000000000, 2999999999999); }
+            while (DB::table('products')->where('barcode',$barcode)->exists());
+            $data['barcode']=$barcode;
+        }
         $opening=(int)($data['opening_stock']??0);
         $cost=(float)($data['cost_price']??0);
         unset($data['opening_stock'],$data['cost_price']);

@@ -262,6 +262,7 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
       }}><label>اسم الصنف<input className="block border rounded-xl p-2 w-full" required aria-label="اسم الصنف الجديد" value={newProduct.name} onChange={e=>setNewProduct({...newProduct,name:e.target.value})}/></label>
       <label>الكود / الباركود<input className="block border rounded-xl p-2 w-full" required dir="ltr" value={newProduct.code} onChange={e=>setNewProduct({...newProduct,code:e.target.value})}/></label>
       <label>سعر البيع<input className="block border rounded-xl p-2 w-full" required type="number" step="0.01" min="0" value={newProduct.retail_price} onChange={e=>setNewProduct({...newProduct,retail_price:Number(e.target.value)})}/></label>
+      <label>الفئة<input className="block border rounded-xl p-2 w-full" value={(newProduct as any).category??''} onChange={e=>setNewProduct({...newProduct,category:e.target.value} as any)} placeholder="مثال: أدوات"/></label>
       <label>وصف<input className="block border rounded-xl p-2 w-full" value={newProduct.description} onChange={e=>setNewProduct({...newProduct,description:e.target.value})}/></label>
       <label>الرصيد الافتتاحي<input className="block border rounded-xl p-2 w-full" type="number" min="0" step="1" inputMode="numeric" value={newProduct.opening_stock||''} onChange={e=>setNewProduct({...newProduct,opening_stock:Number(e.target.value)})} placeholder="0"/></label>
       <label>تكلفة الوحدة (اختياري)<input className="block border rounded-xl p-2 w-full" type="number" min="0" step="0.01" inputMode="decimal" value={newProduct.cost_price||''} onChange={e=>setNewProduct({...newProduct,cost_price:Number(e.target.value)})} placeholder="0.00"/></label>
@@ -289,6 +290,7 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
             <div className="min-w-0">
               <p className="font-black text-sm truncate">{p.name}</p>
               <p className="text-[11px] text-slate-500" dir="ltr">#{p.code}</p>
+              {(p as any).barcode&&<p className="text-[10px] text-slate-400" dir="ltr">|| {(p as any).barcode}</p>}
             </div>
             <div className="text-left shrink-0">
               <p className={`text-xs font-black ${p.stock <= p.lowStockThreshold ? 'text-rose-600' : 'text-slate-700'}`}>{num(p.stock)} قطعة</p>

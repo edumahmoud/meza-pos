@@ -186,7 +186,7 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
               <input type="text" placeholder="ابحث عن منتج..." className="w-full pr-14 pl-4 py-4 bg-slate-50 rounded-2xl outline-none font-black text-sm" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
               {searchTerm && (
                 <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 z-50">
-                  {products.filter(p => !p.isDeleted && (p.name.toLowerCase().includes(searchTerm.toLowerCase()) || p.code.includes(searchTerm))).slice(0, 5).map(p => (
+                  {products.filter(p => !p.isDeleted && (p.name.toLowerCase().includes(searchTerm.toLowerCase()) || p.code.toLowerCase().includes(searchTerm.toLowerCase()) || String((p as any).barcode ?? '').includes(searchTerm))).slice(0, 5).map(p => (
                     <button key={p.id} onClick={() => addToCart(p)} className="w-full px-4 py-3 flex flex-col items-stretch gap-1 hover:bg-slate-50 border-b text-right">
                       <span className="font-black text-slate-700 text-sm leading-snug break-words">{p.name}</span>
                       <span className="flex items-center justify-between gap-2">
