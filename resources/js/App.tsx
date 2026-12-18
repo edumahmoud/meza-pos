@@ -48,7 +48,7 @@ export default function App(){
   useEffect(()=>{if(user) void refresh().catch(e=>setStartupError(e.message));},[user?.id,refresh]);
   const login=(next:User)=>{setStartupError('');setReset(false);setUser(next);};
   useEffect(()=>{
-    const onUnauthorized=()=>{ setUser(null); setPos(null); setSelected(null); setReset(false); };
+    const onUnauthorized=()=>{ setUser(null); setPos(null); setSelected(null); setReset(false); setStartupError(''); notify('انتهت الجلسة. سجّل الدخول من جديد.','error'); };
     window.addEventListener('meeza:unauthorized', onUnauthorized);
     return ()=>window.removeEventListener('meeza:unauthorized', onUnauthorized);
   },[]);
