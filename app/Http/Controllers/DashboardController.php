@@ -41,14 +41,26 @@ class DashboardController extends Controller
             ->whereBetween('occurred_at', [$start, $end])->sum('delta_cents');
         $stockValue = (int) DB::table('branch_stocks')->whereIn('branch_id', $branchIds)->sum('value_cents');
 
-        $series = collect($buckets)->map(function ($b) use ($branchIds) {
-            $s = (int) round((float) DB::table('sales_invoices')->whereIn('branch_id', $branchIds)
+        // One grouped query per table for the whole window, bucketed in PHP.
+        $unit = $period === 'day' ? 3600000 : 86400000;
+        $series = collect();
+            $keyOf = fn ($ms) => intdiv((int) $ms, $unit);
+            $salesRows = DB::table('sales_invoices')->whereIn('branch_id', $branchIds)
                 ->where('is_deleted', false)->where('status', 'completed')
-                ->whereBetween('timestamp', [$b['from'], $b['to']])->sum('net_total') * 100);
-            $r = (int) round((float) DB::table('returns')->whereIn('branch_id', $branchIds)
-                ->where('is_deleted', false)->whereBetween('timestamp', [$b['from'], $b['to']])->sum('total_refund') * 100);
-            return ['label' => $b['label'], 'salesCents' => $s, 'returnsCents' => $r];
-        })->values();
+                ->whereBetween('timestamp', [$start, $end])
+                ->selectRaw("FLOOR(timestamp/$unit) AS k, SUM(net_total) AS v")->groupBy('k')->pluck('v', 'k');
+            $returnRows = DB::table('returns')->whereIn('branch_id', $branchIds)->where('is_deleted', false)
+                ->whereBetween('timestamp', [$start, $end])
+                ->selectRaw("FLOOR(timestamp/$unit) AS k, SUM(total_refund) AS v")->groupBy('k')->pluck('v', 'k');
+            $salesMap = []; foreach ($salesRows as $k => $v) { $salesMap[(int) $k] = (float) $v; }
+            $retMap = []; foreach ($returnRows as $k => $v) { $retMap[(int) $k] = (float) $v; }
+            foreach ($buckets as $b) {
+                $from = $keyOf($b['from']); $to = $keyOf($b['to']);
+                $sv = 0.0; $rv = 0.0;
+                for ($k = $from; $k <= $to; $k++) { $sv += $salesMap[$k] ?? 0; $rv += $retMap[$k] ?? 0; }
+                $series->push(['label' => $b['label'],
+                    'salesCents' => (int) round($sv * 100), 'returnsCents' => (int) round($rv * 100)]);
+            }
 
         $top = DB::table('sales_invoices')->whereIn('branch_id', $branchIds)->where('is_deleted', false)
             ->where('status', 'completed')->whereBetween('timestamp', [$start, $end])

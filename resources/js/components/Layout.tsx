@@ -26,6 +26,15 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, children, toast, onCloseToast, user, onLogout, settings, onProductClick, enabledViews }) => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+    const onPop = () => setIsSidebarOpen(false);
+    window.addEventListener('popstate', onPop);
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('popstate', onPop); document.body.style.overflow = ''; };
+  }, [isSidebarOpen]);
+  const openSidebar = () => { setIsSidebarOpen(true); try { history.pushState({ sidebar: true }, ''); } catch { /* ignore */ } };
+  const closeSidebar = () => { setIsSidebarOpen(false); if (history.state?.sidebar) { try { history.back(); } catch { /* ignore */ } } };
   const [showNotifications, setShowNotifications] = useState(false);
   const notificationRef = useRef<HTMLDivElement>(null);
 
@@ -110,7 +119,11 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
         </div>
       )}
 
-      <aside className={`fixed lg:static inset-y-0 right-0 w-64 h-screen bg-white border-l border-slate-200 flex flex-col z-[60] transform transition-transform duration-300 ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
+      {isSidebarOpen && (
+        <div onClick={closeSidebar} aria-hidden="true"
+          className="lg:hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-[55] animate-in" />
+      )}
+      <aside aria-label="القائمة الجانبية" className={`fixed lg:static inset-y-0 right-0 w-64 h-screen bg-white border-l border-slate-200 flex flex-col z-[60] transform transition-transform duration-300 ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
         <div className="p-5 flex items-center justify-between border-b border-slate-50">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg font-black text-xl">
@@ -121,6 +134,9 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
               <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-1">نظام ميزة المحترف</p>
             </div>
           </div>
+          <button onClick={closeSidebar} aria-label="إغلاق القائمة" className="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-600 active:scale-95 transition-transform">
+            <X size={18} />
+          </button>
         </div>
 
         <nav className="flex-1 px-4 py-4 overflow-y-auto scrollbar-hide space-y-1">
@@ -128,7 +144,7 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
             const Icon = item.icon;
             const isActive = currentView === item.id;
             return (
-              <button key={item.id} onClick={() => { setView(item.id); setIsSidebarOpen(false); }} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all ${isActive ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-50 hover:text-indigo-600'}`}>
+              <button key={item.id} onClick={() => { setView(item.id); closeSidebar(); }} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all ${isActive ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-50 hover:text-indigo-600'}`}>
                 <div className="flex items-center gap-3"><Icon size={18} /><span className="font-bold text-[11px]">{item.label}</span></div>
               </button>
             );
@@ -150,7 +166,7 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
         <header className="h-14 md:h-20 bg-white border-b border-slate-200 flex items-center justify-between px-3 md:px-8 sticky top-0 z-40 no-print shrink-0">
           <div className="flex items-center gap-4">
-            <button onClick={() => setIsSidebarOpen(true)} className="lg:hidden p-2.5 bg-slate-100 text-slate-600 rounded-xl"><Menu size={20} /></button>
+            <button onClick={openSidebar} className="lg:hidden p-2.5 bg-slate-100 text-slate-600 rounded-xl"><Menu size={20} /></button>
             <h2 className="text-base md:text-xl font-black text-slate-800 tracking-tighter">{navItems.find(i => i.id === currentView)?.label || 'الرئيسية'}</h2>
           </div>
           <div className="flex items-center gap-4">
@@ -212,7 +228,7 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
             {mobileNav.map(item => {
               const Icon = item.icon; const active = currentView === item.id;
               return (
-                <button key={item.id} onClick={() => (item.id as string) === 'more' ? setIsSidebarOpen(true) : setView(item.id)}
+                <button key={item.id} onClick={() => (item.id as string) === 'more' ? openSidebar() : setView(item.id)}
                   aria-current={active ? 'page' : undefined}
                   className="relative flex-1 flex flex-col items-center justify-end pb-0.5 min-h-[58px]">
                   <span className={`flex items-center justify-center rounded-full transition-all duration-300 ${active
