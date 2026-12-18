@@ -51,7 +51,10 @@ const Settings: React.FC<SettingsProps> = ({ onShowToast,settings,onSettings }) 
     finally{setIsLoading(false);}
   };
   const handleRestore=(event:React.ChangeEvent<HTMLInputElement>)=>{event.currentTarget.value='';unavailable();};
-  const handleReset=unavailable;
+  const handleReset=()=>{
+    setIsConfirming(false); setIsDoubleConfirmed(false);
+    onShowToast('التصفير الشامل غير متاح في النسخة الحالية. نزّل نسخة احتياطية قبل أي تغيير.','error');
+  };
   const toggle=async(name:'allow_invoice_suspension'|'global_system_lock',value:boolean)=>{
     setIsLoading(true);
     try {const result=await api<{settings:SystemSettings}>('settings','PATCH',{[name]:value});onSettings(result.settings);onShowToast('تم حفظ الإعداد','success');}
@@ -146,7 +149,7 @@ const Settings: React.FC<SettingsProps> = ({ onShowToast,settings,onSettings }) 
             <button onClick={() => setResetOptions({...resetOptions, fullDatabase: !resetOptions.fullDatabase})} className={`p-6 rounded-[2rem] border-2 transition-all flex items-center gap-4 text-right ${resetOptions.fullDatabase ? 'border-rose-700 bg-rose-100/50' : 'border-slate-100 bg-slate-50 hover:border-slate-200'}`}><Trash2 className={resetOptions.fullDatabase ? 'text-rose-700' : 'text-slate-400'} size={24} /><div><p className="font-black text-xs text-rose-800 uppercase tracking-tighter">Factory Reset (Full Cloud Wipe)</p><p className="text-[9px] font-bold text-rose-400 uppercase">مسح شامل لكافة السجلات</p></div></button>
           </div>
         </div>
-        <div className="p-8 bg-slate-50 flex justify-center border-t border-slate-100"><button disabled={!Object.values(resetOptions).some(v => v)} onClick={() => setIsConfirming(true)} className="px-12 py-4 bg-rose-600 text-white font-black rounded-2xl shadow-xl hover:bg-rose-700 transition-all active:scale-95 flex items-center gap-3 disabled:opacity-50"><RefreshCcw size={18} /> تصفير الأقسام المختارة</button></div>
+        <div className="p-8 bg-slate-50 flex justify-center border-t border-slate-100"><button title={!Object.values(resetOptions).some(v => v)?'اختر قسم واحد على الأقل من فوق':''} disabled={!Object.values(resetOptions).some(v => v)} onClick={() => setIsConfirming(true)} className="px-12 py-4 bg-rose-600 text-white font-black rounded-2xl shadow-xl hover:bg-rose-700 transition-all active:scale-95 flex items-center gap-3 disabled:opacity-50"><RefreshCcw size={18} /> تصفير الأقسام المختارة</button></div>
       </div>
 
       {isConfirming && (

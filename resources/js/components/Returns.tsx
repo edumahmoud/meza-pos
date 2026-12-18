@@ -52,7 +52,13 @@ const Returns: React.FC<ReturnsProps> = ({ invoices, returns, onAddReturn, onDel
   }
 
   const handleSearchInvoice = () => {
-    const inv = invoices.find(i => (i.id === invoiceId || i.id.toLowerCase() === invoiceId.toLowerCase()) && !i.isDeleted && i.status === 'completed');
+    const q = invoiceId.trim().replace(/^#/, '');
+    if (!q) { onShowToast?.('اكتب رقم الفاتورة أولاً.', 'error'); return; }
+    const active = invoices.filter(i => !i.isDeleted && i.status === 'completed');
+    const inv = active.find(i => i.id.toLowerCase() === q.toLowerCase())
+      || active.find(i => String(i.docNo ?? '') === q)
+      || active.find(i => String(i.docNo ?? '').padStart(4, '0') === q)
+      || active.find(i => String(i.docNo ?? '').startsWith(q));
     if (inv) { setSelectedInvoice(inv); setReturnItems({}); }
     else { onShowToast?.("لم يتم العثور على فاتورة نشطة بهذا الرقم", "error"); }
   };

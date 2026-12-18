@@ -243,12 +243,15 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
   };
 
   const [busy,setBusy]=useState(false);
+  const [deleteError,setDeleteError]=useState('');
   const [newProduct,setNewProduct]=useState<{name:string;code:string;description:string;retail_price:number}|null>(null);
   const handleDeleteSubmit=async()=>{
     if(busy||!confirmDelete)return;
     const reason=confirmDelete.reason.trim()||'أرشفة من الواجهة';
-    setBusy(true);try{await onDeleteProduct(confirmDelete.id,reason,user);onShowToast?.('تمت أرشفة الصنف.','success');setConfirmDelete(null);}
-    catch(err){onShowToast?.(err instanceof Error?err.message:'تعذرت الأرشفة.','error');}finally{setBusy(false);}
+    setDeleteError('');setBusy(true);
+    try{await onDeleteProduct(confirmDelete.id,reason,user);onShowToast?.('تمت أرشفة الصنف.','success');setConfirmDelete(null);}
+    catch(err){setDeleteError(err instanceof Error?err.message:'تعذرت الأرشفة.');}
+    finally{setBusy(false);}
   };
   return (
     <div className="space-y-8 animate-in font-['Cairo'] pb-12 select-text" dir="rtl">
@@ -291,7 +294,7 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
             </div>
             <div className="flex gap-1 shrink-0">
               <button aria-label="تعديل الصنف" title="تعديل الصنف" disabled={readOnly} onClick={() => setEditingProduct(p)} className="p-2 bg-slate-100 rounded-lg"><Edit3 size={14}/></button>
-              {canDelete && <button aria-label="أرشفة الصنف" title="أرشفة الصنف" onClick={() => setConfirmDelete({id: p.id, reason: ''})} className="p-2 bg-rose-50 text-rose-500 rounded-lg"><Trash2 size={14}/></button>}
+              {canDelete && <button aria-label="أرشفة الصنف" title="أرشفة الصنف" onClick={() => { setDeleteError(''); setConfirmDelete({id: p.id, reason: ''}); }} className="p-2 bg-rose-50 text-rose-500 rounded-lg"><Trash2 size={14}/></button>}
             </div>
           </div>
         ))}
@@ -326,7 +329,7 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
                         <button aria-label="تفاصيل الصنف" title="تفاصيل الصنف" onClick={() => onProductClick?.(p)} className="p-2 bg-slate-100 text-slate-400 rounded-lg hover:bg-slate-800 hover:text-white transition-all shadow-sm"><Eye size={14}/></button>
                         <button aria-label="عرض الباركود" title="عرض الباركود" onClick={() => setSelectedBarcodeProduct(p)} className="p-2 bg-slate-100 text-slate-400 rounded-lg hover:bg-emerald-600 hover:text-white transition-all shadow-sm"><BarcodeIcon size={14}/></button>
                         <button aria-label="تعديل الصنف" title="تعديل الصنف" disabled={readOnly} onClick={() => setEditingProduct(p)} className="p-2 bg-slate-100 text-slate-400 rounded-lg hover:bg-indigo-600 hover:text-white"><Edit3 size={14}/></button>
-                        {canDelete && (<button aria-label="أرشفة الصنف" title="أرشفة الصنف" onClick={() => setConfirmDelete({id: p.id, reason: ''})} className="p-2 bg-rose-50 text-rose-400 rounded-lg hover:bg-rose-600 hover:text-white"><Trash2 size={14}/></button>)}
+                        {canDelete && (<button aria-label="أرشفة الصنف" title="أرشفة الصنف" onClick={() => { setDeleteError(''); setConfirmDelete({id: p.id, reason: ''}); }} className="p-2 bg-rose-50 text-rose-400 rounded-lg hover:bg-rose-600 hover:text-white"><Trash2 size={14}/></button>)}
                     </div>
                   </td>
                 </tr>
@@ -360,10 +363,11 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
              <div className="p-8 text-center bg-rose-50">
                 <div className="w-16 h-16 bg-rose-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg"><Trash2 size={32}/></div>
                 <h3 className="text-base md:text-xl font-black text-rose-900">حذف الصنف؟</h3>
-                <p className="text-slate-500 text-[10px] font-bold mt-2">سيتم تسجيل العملية في الأرشيف الموحد.</p>
+                <p className="text-slate-500 text-[10px] font-bold mt-2">يُسجَّل الحذف في الأرشيف بعد ما يوافق السيرفر.</p>
              </div>
              <div className="p-8 space-y-4">
                 <textarea autoFocus className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none font-bold text-xs h-28" placeholder="سبب الحذف (اختياري)" value={confirmDelete.reason} onChange={e => setConfirmDelete({...confirmDelete, reason: e.target.value})} />
+                {deleteError&&<p role="alert" className="text-[11px] font-black text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-3 py-2">{deleteError}</p>}
                 <div className="flex gap-3">
                   <button onClick={() => setConfirmDelete(null)} className="flex-1 py-4 bg-slate-100 text-slate-500 font-black rounded-xl text-xs">تراجع</button>
                   <button onClick={handleDeleteSubmit} disabled={busy} className="flex-[2] py-4 bg-rose-600 text-white font-black rounded-xl shadow-xl text-xs disabled:opacity-50 flex items-center justify-center gap-2">{busy&&<span className="w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin"/>}{busy?'جارٍ الأرشفة…':'أرشفة وحذف'}</button>
