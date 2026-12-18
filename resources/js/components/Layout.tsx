@@ -102,7 +102,7 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-['Cairo']" dir="rtl">
       {toast && (
-        <div className={`fixed top-6 left-1/2 -translate-x-1/2 z-[5000] flex items-center gap-3 px-6 py-3 rounded-2xl shadow-2xl border animate-in transition-all ${
+        <div className={`fixed bottom-[190px] md:bottom-auto md:top-24 left-1/2 -translate-x-1/2 z-[45] pointer-events-none flex items-center gap-3 px-5 py-2.5 rounded-2xl shadow-xl border animate-in transition-all ${
           toast.type === 'success' ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-rose-600 border-rose-500 text-white'
         }`}>
           {toast.type === 'success' ? <ShieldCheck size={18} /> : <AlertCircle size={18} />}
@@ -208,19 +208,19 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
         </header>
         <div className="flex-1 overflow-y-auto p-3 pb-32 md:p-8 md:pb-8 scrollbar-hide">{children}</div>
         <nav className="md:hidden fixed bottom-3 inset-x-3 z-50 no-print">
-          <div className="relative bg-white rounded-[26px] border border-slate-100 shadow-[0_10px_30px_-6px_rgba(30,27,75,0.25)] px-1 pt-1 pb-[max(6px,env(safe-area-inset-bottom))] flex items-end justify-around">
+          <div className="relative bg-white rounded-[26px] border border-slate-100 shadow-[0_10px_30px_-6px_rgba(30,27,75,0.25)] px-1 pt-1 pb-[max(14px,env(safe-area-inset-bottom))] flex items-end justify-around">
             {mobileNav.map(item => {
               const Icon = item.icon; const active = currentView === item.id;
               return (
                 <button key={item.id} onClick={() => (item.id as string) === 'more' ? setIsSidebarOpen(true) : setView(item.id)}
                   aria-current={active ? 'page' : undefined}
-                  className="relative flex-1 flex flex-col items-center justify-end pb-1 min-h-[56px]">
+                  className="relative flex-1 flex flex-col items-center justify-end pb-0.5 min-h-[58px]">
                   <span className={`flex items-center justify-center rounded-full transition-all duration-300 ${active
-                    ? 'w-14 h-14 -mt-8 mb-0.5 bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 ring-[6px] ring-white'
+                    ? 'w-[52px] h-[52px] -mt-7 mb-1 bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 ring-[5px] ring-white'
                     : 'w-11 h-11 text-slate-400'}`}>
                     <Icon size={active ? 24 : 22} strokeWidth={active ? 2.4 : 2}/>
                   </span>
-                  <span className={`text-[9px] leading-none mt-0.5 transition-colors ${active ? 'font-black text-indigo-600' : 'font-bold text-slate-400'}`}>{item.label}</span>
+                  <span className={`text-[9px] leading-tight mt-1 mb-0.5 transition-colors ${active ? 'font-black text-indigo-600' : 'font-bold text-slate-400'}`}>{item.label}</span>
                 </button>
               );
             })}

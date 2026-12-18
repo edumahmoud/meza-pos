@@ -76,6 +76,7 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
   const [notes, setNotes] = useState('');
   const [discountValue, setDiscountValue] = useState(0);
   const [discountType, setDiscountType] = useState<'percentage' | 'fixed'>('percentage');
+  const [showCustomer, setShowCustomer] = useState(false);
   const [showOpenInvoices, setShowOpenInvoices] = useState(false);
   const [previewInvoice, setPreviewInvoice] = useState<Invoice | null>(null);
 
@@ -188,7 +189,7 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
                   {products.filter(p => !p.isDeleted && (p.name.toLowerCase().includes(searchTerm.toLowerCase()) || p.code.includes(searchTerm))).slice(0, 5).map(p => (
                     <button key={p.id} onClick={() => addToCart(p)} className="w-full p-4 flex justify-between items-center hover:bg-slate-50 border-b">
                       <span className="font-black text-slate-700">{p.name} (رصيد: {p.stock})</span>
-                      <span className="font-black text-indigo-600">{p.retailPrice} ج.م</span>
+                      <span className="font-black text-indigo-600 whitespace-nowrap"><Amount value={p.retailPrice}/></span>
                     </button>
                   ))}
                 </div>
@@ -237,6 +238,8 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
 
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-white p-4 md:p-8 rounded-[2rem] md:rounded-[3rem] border border-slate-100 shadow-xl space-y-4 md:space-y-6">
+             <button onClick={() => setShowCustomer(v => !v)} className="md:hidden w-full py-2.5 bg-slate-50 rounded-xl text-[11px] font-black text-slate-600 flex items-center justify-center gap-2"><User size={14}/> {showCustomer ? 'إخفاء بيانات العميل والخصم' : 'بيانات العميل والخصم'}</button>
+             <div className={`${showCustomer ? 'block' : 'hidden'} md:block space-y-6`}>
              <div className="space-y-2">
                <label className="text-[10px] font-black text-slate-400 uppercase">اسم العميل (اختياري)</label>
                <input type="text" className="w-full px-5 py-3 bg-slate-50 rounded-xl outline-none font-bold text-xs border border-transparent focus:border-indigo-100 transition-all" value={customerName} onChange={e => setCustomerName(e.target.value)} placeholder="اسم العميل..." />
@@ -266,6 +269,7 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
                <input type="number" className="w-full px-5 py-3 bg-slate-50 rounded-xl outline-none font-black text-xs text-center" value={discountValue || ''} onChange={e => setDiscountValue(Number(e.target.value))} placeholder={`قيمة الخصم ${discountType === 'percentage' ? '%' : 'ج.م'}`} />
              </div>
 
+             </div>
              <div className="flex justify-between items-center text-xs font-black text-slate-400 uppercase"><span>الإجمالي:</span><span className="text-slate-700">{cart.reduce((a, b) => a + b.subtotal, 0).toLocaleString()}</span></div>
              <div className="md:hidden fixed bottom-[118px] inset-x-3 z-40 bg-white rounded-2xl shadow-lg border border-slate-100 px-4 py-2.5 flex items-center justify-between gap-3">
                <div><p className="text-[9px] font-black text-slate-400">الصافي</p><p className="font-black text-lg"><Amount value={Math.max(0, cart.reduce((a, b) => a + b.subtotal, 0) - (discountType === 'percentage' ? cart.reduce((a, b) => a + b.subtotal, 0) * discountValue / 100 : discountValue))}/></p></div>
