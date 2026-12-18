@@ -206,7 +206,7 @@ const Layout: React.FC<LayoutProps> = ({ currentView, setView, products, childre
             </div>
           </div>
         </header>
-        <div className="flex-1 overflow-y-auto p-3 pb-32 md:p-8 md:pb-8 scrollbar-hide">{children}</div>
+        <div className="flex-1 overflow-y-auto p-3 pb-36 md:p-8 md:pb-8 scrollbar-hide">{children}</div>
         <nav className="md:hidden fixed bottom-3 inset-x-3 z-50 no-print">
           <div className="relative bg-white rounded-[26px] border border-slate-100 shadow-[0_10px_30px_-6px_rgba(30,27,75,0.25)] px-1 pt-1 pb-[max(14px,env(safe-area-inset-bottom))] flex items-end justify-around">
             {mobileNav.map(item => {

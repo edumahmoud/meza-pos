@@ -37,9 +37,11 @@ export default function DashboardPanel() {
   }, [period]);
 
   const chart = useMemo(() => {
-    if (!data) return {bars: [] as Array<{label: string; sales: number; returns: number}>, max: 1};
+    if (!data) return {bars: [] as Array<{label: string; sales: number; returns: number}>, max: 1, avg: 0};
     const bars = data.series.map(p => ({label: p.label, sales: p.salesCents / 100, returns: p.returnsCents / 100}));
-    return {bars, max: Math.max(1, ...bars.map(b => b.sales))};
+    const max = Math.max(1, ...bars.map(b => b.sales));
+    const avg = bars.length ? bars.reduce((a, b) => a + b.sales, 0) / bars.length : 0;
+    return {bars, max, avg};
   }, [data]);
 
   if (err) return <p role="alert" className="p-8 text-rose-600 font-bold">{err}</p>;
@@ -58,7 +60,7 @@ export default function DashboardPanel() {
   );
 
   return (
-    <main dir="rtl" className="space-y-4 md:space-y-6 select-text">
+    <main dir="rtl" className="space-y-4 md:space-y-6 select-text pb-6 md:pb-0">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg md:text-2xl font-black text-slate-800">لوحة المتابعة</h2>
@@ -83,9 +85,13 @@ export default function DashboardPanel() {
         <section className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-black text-slate-700">حركة المبيعات</h3>
-            <span className="text-[10px] font-bold text-slate-400">الأعمدة = صافي البيع</span>
+            <span className="text-[10px] font-bold text-slate-400">المتوسط <Amount value={chart.avg}/></span>
           </div>
-          <div className="relative h-44 flex items-end gap-1.5" onMouseLeave={() => setHover(null)}>
+          <div className="relative h-[200px] flex items-end gap-1.5 border-b border-slate-100" onMouseLeave={() => setHover(null)}>
+            <div className="absolute inset-x-0 top-0 flex justify-between text-[8px] font-bold text-slate-300 pointer-events-none">
+              <span><Amount value={chart.max}/></span><span>0</span>
+            </div>
+            <div className="absolute inset-x-0 border-t border-dashed border-slate-200 pointer-events-none" style={{top: `${100 - (chart.avg / chart.max) * 100}%`}}/>
             {chart.bars.map((b, i) => (
               <div key={i} className="flex-1 flex flex-col items-center justify-end gap-1 h-full" onMouseEnter={() => setHover(i)}>
                 <div className="w-full rounded-t-md bg-indigo-500/85 transition-all" style={{height: `${Math.max(3, (b.sales / chart.max) * 100)}%`}}/>
