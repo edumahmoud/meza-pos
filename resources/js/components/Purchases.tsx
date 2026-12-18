@@ -6,6 +6,7 @@ import {
   Minus, Calculator, Package, Landmark, Banknote, CreditCard, History, Info, ArrowLeft, Barcode as BarcodeIcon
 } from 'lucide-react';
 import { Product, PurchaseRecord, PurchaseItem, Supplier, User as UserType, SupplierPayment } from '../types';
+import {money} from '../format';
 
 const copyToClipboard = (text: string, onShowToast?: any) => {
   navigator.clipboard.writeText(text);
@@ -211,11 +212,11 @@ const Purchases: React.FC<PurchasesProps> = ({
                        <div key={p.id} className="p-4 bg-slate-50 rounded-2xl border border-transparent hover:border-indigo-100 transition-all">
                           <div className="flex justify-between items-start mb-2">
                              <div>
-                                <p className="text-[11px] font-black text-indigo-600">#{p.id}</p>
+                                <p className="text-[11px] font-black text-indigo-600">#{p.docNo ?? '—'}</p>
                                 <p className="text-[9px] text-slate-400 font-bold uppercase">{p.date} | {p.time}</p>
                              </div>
-                             <span className={`px-3 py-1 rounded-lg text-[9px] font-black ${p.paymentStatus === 'cash' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
-                                {p.paymentStatus === 'cash' ? 'نقدي' : 'آجل'}
+                             <span className={`px-3 py-1 rounded-lg text-[9px] font-black whitespace-nowrap ${p.paymentStatus === 'cash' || p.paymentStatus === 'settled' ? 'bg-emerald-50 text-emerald-600' : p.paymentStatus === 'partial' ? 'bg-amber-50 text-amber-600' : 'bg-rose-50 text-rose-600'}`}>
+                                {p.paymentStatus === 'cash' ? 'نقدي' : p.paymentStatus === 'partial' ? 'سداد جزئي' : p.paymentStatus === 'settled' ? 'مُسدد' : 'آجل'}
                              </span>
                           </div>
                           <div className="flex justify-between items-end pt-2 border-t border-slate-200/50 mt-2">
@@ -242,7 +243,7 @@ const Purchases: React.FC<PurchasesProps> = ({
                                 <Banknote size={18}/>
                              </div>
                              <div>
-                                <p className="text-xs font-black text-slate-800">+{py.amount.toLocaleString()} ج.م</p>
+                                <p className="text-xs font-black text-slate-800">{money(py.amount)}</p>
                                 <p className="text-[9px] text-slate-400 font-bold uppercase">{py.date} | {py.time}</p>
                              </div>
                           </div>
@@ -261,12 +262,12 @@ const Purchases: React.FC<PurchasesProps> = ({
                 <thead className="bg-slate-50 text-slate-500 font-black uppercase text-[8px] border-b"><tr><th className="px-8 py-5">رقم السند</th><th className="px-8 py-5">المورد</th><th className="px-8 py-5 text-center">الإجمالي</th><th className="px-8 py-5 text-center">الحالة</th><th className="px-8 py-5 text-center">التاريخ</th></tr></thead>
                 <tbody className="divide-y divide-slate-50 font-bold">{purchases.filter(p=>!p.isDeleted).map(p => (
                     <tr key={p.id} className="hover:bg-slate-50/50 transition-all">
-                      <td className="px-8 py-4 text-indigo-600 cursor-pointer" onClick={() => copyToClipboard(p.id, onShowToast)}>#{p.id}</td>
+                      <td className="px-8 py-4 text-indigo-600 cursor-pointer" onClick={() => copyToClipboard(String(p.docNo ?? ''), onShowToast)}>#{p.docNo ?? '—'}</td>
                       <td className="px-8 py-4">{p.supplierName}</td>
                       <td className="px-8 py-4 text-center font-black">{p.totalAmount.toLocaleString()} ج.م</td>
                       <td className="px-8 py-4 text-center">
-                         <span className={`px-2 py-0.5 rounded text-[8px] font-black ${p.paymentStatus === 'cash' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
-                            {p.paymentStatus === 'cash' ? 'نقدي' : 'آجل'}
+                         <span className={`px-2 py-0.5 rounded text-[8px] font-black whitespace-nowrap ${p.paymentStatus === 'cash' || p.paymentStatus === 'settled' ? 'bg-emerald-50 text-emerald-600' : p.paymentStatus === 'partial' ? 'bg-amber-50 text-amber-600' : 'bg-rose-50 text-rose-600'}`}>
+                            {p.paymentStatus === 'cash' ? 'نقدي' : p.paymentStatus === 'partial' ? 'سداد جزئي' : p.paymentStatus === 'settled' ? 'مُسدد' : 'آجل'}
                          </span>
                       </td>
                       <td className="px-8 py-4 text-center text-slate-400">{p.date}</td>
@@ -476,7 +477,7 @@ const Purchases: React.FC<PurchasesProps> = ({
                  <button onClick={() => setIsPayOpen(false)}><X/></button>
               </div>
               <div className="p-8 space-y-4">
-                 <label className="space-y-1.5 block">فاتورة التوريد<select className="w-full rounded-xl border p-2" aria-label="فاتورة السداد" value={payPurchase} onChange={e=>setPayPurchase(e.target.value)}><option value="">اختار فاتورة</option>{supplierPurchases.filter(p=>p.remainingAmount>0).map(p=><option key={p.id} value={p.id}>{p.id} · متبقي {p.remainingAmount} ج.م</option>)}</select></label>
+                 <label className="space-y-1.5 block">فاتورة التوريد<select className="w-full rounded-xl border p-2" aria-label="فاتورة السداد" value={payPurchase} onChange={e=>setPayPurchase(e.target.value)}><option value="">اختار فاتورة</option>{supplierPurchases.filter(p=>p.remainingAmount>0).map(p=><option key={p.id} value={p.id}>توريد #{p.docNo ?? '—'} · متبقي {p.remainingAmount} ج.م</option>)}</select></label>
                  <div className="space-y-1.5">
                     <label className="text-[10px] font-black text-slate-400 uppercase">المبلغ المسدد</label>
                     <input type="number" autoFocus className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-black text-sm" value={payAmount || ''} onChange={e => setPayAmount(Number(e.target.value))} />

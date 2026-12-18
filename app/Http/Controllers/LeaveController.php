@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Services\DocumentNumbers;
 use App\Services\Scope;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -52,7 +53,7 @@ class LeaveController extends Controller
         $id=(string)Str::uuid();
         DB::table('leave_requests')->insert(['id'=>$id,'staff_id'=>$actor->id,'branch_id'=>$actor->branch_id,'leave_type'=>$data['leave_type'],
             'from_date'=>$from->toDateString(),'to_date'=>$to->toDateString(),'days'=>$days,'reason'=>$data['reason']??null,
-            'status'=>'pending','created_at_ms'=>now()->getTimestampMs()]);
+            'status'=>'pending','created_at_ms'=>now()->getTimestampMs(),'doc_no'=>DocumentNumbers::next('leave')]);
         DB::table('procurement_requests')->insert(['actor_id'=>$actor->id,'request_key'=>$data['request_key'],'kind'=>'leave',
             'input_hash'=>hash('sha256',json_encode($data,JSON_THROW_ON_ERROR)),'document_id'=>$id]);
         return ['id'=>$id,'days'=>$days];

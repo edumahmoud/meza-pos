@@ -23,7 +23,7 @@ class PosController extends Controller
     {
         $items=json_decode($row->items,true,512,JSON_THROW_ON_ERROR);
         if (!$canCost) $items=array_map(fn($item)=>array_merge($item,['wholesalePriceAtSale'=>0,'costCents'=>0]),$items);
-        return ['id'=>$row->id,'items'=>$items,'totalBeforeDiscount'=>(float)$row->total_before_discount,'discountValue'=>(float)$row->discount_value,
+        return ['id'=>$row->id,'docNo'=>(int)($row->doc_no??0),'items'=>$items,'totalBeforeDiscount'=>(float)$row->total_before_discount,'discountValue'=>(float)$row->discount_value,
             'discountType'=>$row->discount_type,'netTotal'=>(float)$row->net_total,'customerName'=>$row->customer_name,'customerPhone'=>$row->customer_phone,
             'notes'=>$row->notes,'status'=>$row->status,'createdBy'=>$row->created_by,'creatorUsername'=>$row->creator_username,'branchId'=>$row->branch_id,
             'timestamp'=>(int)$row->timestamp,'isDeleted'=>(bool)$row->is_deleted];
@@ -33,7 +33,7 @@ class PosController extends Controller
     {
         $items=json_decode($row->items,true,512,JSON_THROW_ON_ERROR);
         if (!$canCost) $items=array_map(fn($item)=>array_merge($item,['wholesalePriceAtSale'=>0,'costCents'=>0]),$items);
-        return ['id'=>$row->id,'invoiceId'=>$row->invoice_id,'items'=>$items,'totalRefund'=>(float)$row->total_refund,
+        return ['id'=>$row->id,'docNo'=>(int)($row->doc_no??0),'invoiceId'=>$row->invoice_id,'invoiceDocNo'=>(int)($row->invoice_doc_no??0),'items'=>$items,'totalRefund'=>(float)$row->total_refund,
             'createdBy'=>$row->created_by,'branchId'=>$row->branch_id,'timestamp'=>(int)$row->timestamp,'isDeleted'=>(bool)$row->is_deleted];
     }
 
@@ -65,7 +65,9 @@ class PosController extends Controller
             $invoices=$invoiceQuery->orderByDesc('timestamp')->limit(500)->get()->map(fn($r)=>$this->invoice($r,$canCost));
         }
         if ($branchAccess && $u->hasAnyRole(Sales::RETURNS)) {
-            $returns=$this->scope->forBranch(DB::table('returns'),$u)->where('is_deleted',false)->orderByDesc('timestamp')->limit(500)->get()->map(fn($r)=>$this->refundRow($r,$canCost));
+            $returns=$this->scope->forBranch(DB::table('returns')->where('returns.is_deleted',false),$u,'returns.branch_id')
+                ->leftJoin('sales_invoices as inv','inv.id','=','returns.invoice_id')
+                ->select('returns.*','inv.doc_no as invoice_doc_no')->orderByDesc('returns.timestamp')->limit(500)->get()->map(fn($r)=>$this->refundRow($r,$canCost));
         }
         $views=['userProfile'];
         if ($saleRole && $branchAccess) $views[]='sales';

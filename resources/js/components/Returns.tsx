@@ -145,8 +145,8 @@ const Returns: React.FC<ReturnsProps> = ({ invoices, returns, onAddReturn, onDel
                 <tr><td colSpan={4} className="p-16 text-center text-slate-300 font-bold italic">لا توجد مرتجعات نشطة</td></tr>
               ) : sortedReturns.map(rec => (
                 <tr key={rec.id} className="hover:bg-slate-50/50">
-                  <td className="px-8 py-5 font-black text-indigo-600">#{rec.id}</td>
-                  <td className="px-8 py-5 font-bold text-slate-500">#{rec.invoiceId}</td>
+                  <td className="px-8 py-5 font-black text-indigo-600">#{rec.docNo ?? '—'}</td>
+                  <td className="px-8 py-5 font-bold text-slate-500">#{rec.invoiceDocNo ?? '—'}</td>
                   <td className="px-8 py-5 text-center text-slate-400">{rec.date} | {rec.time}</td>
                   <td className="px-8 py-5 font-black text-rose-600 text-center">{rec.totalRefund.toLocaleString()} ج.م</td>
                 </tr>

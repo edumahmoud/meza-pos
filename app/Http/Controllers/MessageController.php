@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Services\DocumentNumbers;
 use App\Services\Scope;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -53,7 +54,7 @@ class MessageController extends Controller
         if($existing) return ['id'=>$existing->document_id];
         $id=(string)Str::uuid();
         DB::table('staff_messages')->insert(['id'=>$id,'branch_id'=>$broadcast?$actor->branch_id:$recipient->branch_id,'sender_id'=>$actor->id,
-            'recipient_id'=>$broadcast?null:$recipient->id,'body'=>$data['body'],'created_at_ms'=>now()->getTimestampMs(),'is_broadcast'=>$broadcast]);
+            'recipient_id'=>$broadcast?null:$recipient->id,'body'=>$data['body'],'created_at_ms'=>now()->getTimestampMs(),'is_broadcast'=>$broadcast,'doc_no'=>DocumentNumbers::next('message')]);
         DB::table('procurement_requests')->insert(['actor_id'=>$actor->id,'request_key'=>$data['request_key'],'kind'=>'message',
             'input_hash'=>hash('sha256',$data['body']),'document_id'=>$id]);
         return ['id'=>$id];

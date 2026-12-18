@@ -284,7 +284,7 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
 
         <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm">
           <div className="p-3 bg-orange-50 text-orange-600 rounded-xl w-fit mb-4"><PackageX size={20}/></div>
-          <p className="text-[10px] font-black text-slate-400 uppercase mb-1">بضاعة أوشكت على النفاذ</p>
+          <p className="text-[10px] font-black text-slate-400 uppercase mb-1 leading-tight min-h-[2.2em]">بضاعة أوشكت على النفاذ</p>
           <h3 className="text-xl font-black text-orange-600">{stats.lowStock} صنف</h3>
         </div>
 
@@ -328,7 +328,7 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
                   {isAdmin && <td className="px-8 py-4 text-center text-slate-400">{p.wholesalePrice.toLocaleString()} ج.م</td>}
                   <td className="px-8 py-4 text-center text-emerald-600 font-black">{p.retailPrice.toLocaleString()} ج.م</td>
                   <td className="px-8 py-4 text-left">
-                    <div className="flex gap-2 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex gap-2 justify-end">
                         <button onClick={() => onProductClick?.(p)} className="p-2 bg-slate-100 text-slate-400 rounded-lg hover:bg-slate-800 hover:text-white transition-all shadow-sm"><Eye size={14}/></button>
                         <button onClick={() => setSelectedBarcodeProduct(p)} className="p-2 bg-slate-100 text-slate-400 rounded-lg hover:bg-emerald-600 hover:text-white transition-all shadow-sm"><BarcodeIcon size={14}/></button>
                         <button disabled={readOnly} onClick={() => setEditingProduct(p)} className="p-2 bg-slate-100 text-slate-400 rounded-lg hover:bg-indigo-600 hover:text-white"><Edit3 size={14}/></button>

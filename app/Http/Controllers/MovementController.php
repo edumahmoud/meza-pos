@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers;
+use App\Services\DocumentNumbers;
 use App\Services\Ledger;
 use App\Services\Scope;
 use Illuminate\Http\Request;
@@ -25,6 +26,19 @@ class MovementController extends Controller
         $stockRows=$stock->join('products','product_id','=','products.id')->selectRaw('stock_movements.id, kind, document_id, occurred_at, NULL AS cash_cents, quantity_delta, value_delta_cents AS stock_value_cents, products.name AS product_name, quantity_after')
             ->orderByDesc('occurred_at')->orderByDesc('stock_movements.id')->limit(100)->get();
         $combined=$cashRows->concat($stockRows)->sortBy([['occurred_at','desc'],['id','desc']])->take(100)->values();
+        $sources=['sale'=>'sales_invoices','sale_return'=>'returns','purchase'=>'purchase_records','purchase_payment'=>'purchase_records',
+            'supplier_payment'=>'supplier_payments','purchase_return'=>'purchase_returns','expense'=>'expenses','staff_payment'=>'staff_payments',
+            'supplier_refund'=>'supplier_refunds'];
+        $numbers=[];
+        foreach ($combined as $row) {
+            $table=$sources[$row->kind]??null;
+            $row->document_no=null;
+            if ($table) {
+                $cacheKey=$table.':'.$row->document_id;
+                if (!array_key_exists($cacheKey,$numbers)) $numbers[$cacheKey]=DB::table($table)->where('id',$row->document_id)->value('doc_no');
+                $row->document_no=$numbers[$cacheKey]!==null?(int)$numbers[$cacheKey]:null;
+            }
+        }
         return ['branch'=>DB::table('branches')->where('id',$u->branch_id)->value('name'),'cashCents'=> (int)$totals->net,'inflowCents'=>(int)$totals->inflow,
             'outflowCents'=>(int)$totals->outflow,'stockValueCents'=>(int)$stockValues->cost,'stockUnits'=>(float)$stockValues->units,'movements'=>$combined];
     }
@@ -41,7 +55,7 @@ class MovementController extends Controller
             if($prev){if($prev->kind!=='expense'||!hash_equals($prev->input_hash,$hash))throw ValidationException::withMessages(['request_key'=>'مفتاح العملية مستخدم لطلب آخر.']);return ['id'=>$prev->document_id];}
             $id=(string)Str::uuid();$amount=Ledger::cents($data['amount']);
             DB::table('expenses')->insert(['id'=>$id,'description'=>$data['description'],'amount'=>$amount/100,'category'=>$data['category']??'general',
-                'timestamp'=>now()->getTimestampMs(),'created_by'=>$u->id,'branch_id'=>$u->branch_id,'notes'=>$data['notes']??null]);
+                'timestamp'=>now()->getTimestampMs(),'created_by'=>$u->id,'branch_id'=>$u->branch_id,'notes'=>$data['notes']??null,'doc_no'=>DocumentNumbers::next('expense')]);
             $this->ledger->cash($u,'expense',$id,-$amount);
             DB::table('procurement_requests')->insert($key+['kind'=>'expense','input_hash'=>$hash,'document_id'=>$id]);return ['id'=>$id];
         },3);

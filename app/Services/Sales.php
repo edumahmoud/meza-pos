@@ -2,6 +2,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Services\DocumentNumbers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -61,7 +62,7 @@ class Sales
                 'status'=>$input['status'],'created_by'=>$user->id,'creator_username'=>$user->username,'branch_id'=>$user->branch_id,
                 'timestamp'=>now()->getTimestampMs(),'request_key'=>$input['request_key']];
             if ($draft) DB::table('sales_invoices')->where('id',$id)->update($values);
-            else DB::table('sales_invoices')->insert(['id'=>$id]+$values);
+            else DB::table('sales_invoices')->insert(['id'=>$id,'doc_no'=>DocumentNumbers::next('sale')]+$values);
             if (!$isDraft) $this->ledger->cash($user,'sale',$id,$subtotal-$discountCents);
             $saved=DB::table('sales_invoices')->where('id',$id)->first();
             DB::table('checkout_requests')->insert(['user_id'=>$user->id,'request_key'=>$input['request_key'],'invoice_id'=>$id,'result'=>json_encode($saved,JSON_THROW_ON_ERROR)]);
@@ -102,7 +103,7 @@ class Sales
                 $this->ledger->stock($user,$productId,'sale_return',$id,$qty,$restoredCost);
                 $items[array_key_last($items)]['costCents']=$restoredCost;
             }
-            DB::table('returns')->insert(['id'=>$id,'invoice_id'=>$invoiceId,'items'=>json_encode($items,JSON_THROW_ON_ERROR),'total_refund'=>$total/100,
+            DB::table('returns')->insert(['id'=>$id,'doc_no'=>DocumentNumbers::next('sale_return'),'invoice_id'=>$invoiceId,'items'=>json_encode($items,JSON_THROW_ON_ERROR),'total_refund'=>$total/100,
                 'timestamp'=>now()->getTimestampMs(),'created_by'=>$user->id,'branch_id'=>$invoice->branch_id]);
             $this->ledger->cash($user,'sale_return',$id,-$total);
             return DB::table('returns')->where('id',$id)->first();

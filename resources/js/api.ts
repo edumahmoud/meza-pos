@@ -1,3 +1,4 @@
+import {dateOnly, timeOnly} from './format';
 let csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '';
 export async function api<T>(path: string, method='GET', body?: unknown): Promise<T> {
   const response = await fetch(`/api/${path}`, {method, credentials: 'same-origin', cache: 'no-store',
@@ -13,5 +14,5 @@ export async function api<T>(path: string, method='GET', body?: unknown): Promis
   return data as T;
 }
 export function hydrateDates<T extends {timestamp:number}>(row:T):T & {date:string,time:string}{
-  const d=new Date(row.timestamp); return {...row,date:d.toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo'}),time:d.toLocaleTimeString('ar-EG',{timeZone:'Africa/Cairo'})};
+  return {...row,date:dateOnly(row.timestamp),time:timeOnly(row.timestamp)};
 }

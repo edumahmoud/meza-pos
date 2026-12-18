@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\DocumentNumbers;
 use App\Services\Ledger;
 use App\Services\Scope;
 use Illuminate\Http\Request;
@@ -95,7 +96,7 @@ class StaffController extends Controller
             if(!$actor->hasAnyRole(['admin','general_manager'])) abort_unless($staff->branch_id===$actor->branch_id,403);
             if($staff->role==='admin') throw ValidationException::withMessages(['reason'=>'لا يمكن تعطيل حساب مدير عام من هنا.']);
             DB::table('unified_archive')->insert(['id'=>(string)Str::uuid(),'item_type'=>'staff','item_id'=>$id,'original_data'=>json_encode($staff,JSON_THROW_ON_ERROR),
-                'deleted_by'=>$actor->id,'deleter_name'=>$actor->full_name,'reason'=>$reason,'timestamp'=>now()->getTimestampMs()]);
+                'deleted_by'=>$actor->id,'deleter_name'=>$actor->full_name,'reason'=>$reason,'timestamp'=>now()->getTimestampMs(),'doc_no'=>DocumentNumbers::next('archive')]);
             DB::table('users')->where('id',$id)->update(['is_deleted'=>true,'deletion_reason'=>$reason,'deletion_timestamp'=>now()->toDateTimeString()]);
             DB::table('sessions')->where('user_id',$id)->delete();
         },3);
@@ -117,7 +118,7 @@ class StaffController extends Controller
             if($existing){ if($existing->kind!=='staff_payment'||!hash_equals($existing->input_hash,$hash)) throw ValidationException::withMessages(['request_key'=>'مفتاح الطلب مستخدم لعملية أخرى.']); return $existing->document_id; }
             $paymentId=(string)Str::uuid();
             DB::table('staff_payments')->insert(['id'=>$paymentId,'staff_id'=>$id,'amount'=>$cents/100,'payment_type'=>$data['payment_type'],
-                'payment_date'=>now('Africa/Cairo')->toDateString(),'notes'=>$data['notes']??null,'created_by'=>$actor->id]);
+                'payment_date'=>now('Africa/Cairo')->toDateString(),'notes'=>$data['notes']??null,'created_by'=>$actor->id,'doc_no'=>DocumentNumbers::next('staff_payment')]);
             if($data['payment_type']==='راتب') DB::table('users')->where('id',$id)->update(['days_worked_accumulated'=>0]);
             if($data['payment_type']==='خصم') DB::table('users')->where('id',$id)->increment('discounts_accumulated',$cents/100);
             if($data['payment_type']!=='خصم') $this->ledger->cash($actor,'staff_payment',$paymentId,-$cents);

@@ -18,9 +18,9 @@ class Scope
         return $user->branch_id && DB::table('branches')->where('id', $user->branch_id)->where('is_deleted',false)->exists();
     }
 
-    public function forBranch(Builder $query, User $user): Builder
+    public function forBranch(Builder $query, User $user, string $column = 'branch_id'): Builder
     {
-        return $user->hasAnyRole(['admin','general_manager']) ? $query : $query->where('branch_id', $user->branch_id);
+        return $user->hasAnyRole(['admin','general_manager']) ? $query : $query->where($column, $user->branch_id);
     }
 
     public function action(User $user, string $action, array $roles): void

@@ -94,4 +94,31 @@ class FullCycleTest extends TestCase
         $this->assertEquals(1000,DB::table('cash_movements')->where('kind','supplier_refund')->sum('delta_cents'));
         $this->postJson('/api/suppliers/'.$supplier.'/refunds',['amount'=>999,'request_key'=>(string)Str::uuid()])->assertUnprocessable();
     }
+
+    public function test_every_document_gets_a_sequential_number_for_the_interface(): void
+    {
+        $admin=$this->user('admin'); $cashier=$this->user('cashier');
+        $this->actingAs($admin);
+        $supplier=$this->postJson('/api/suppliers',['name'=>'Numbered supplier'])->assertOk()->json('supplier.id');
+        $first=$this->postJson('/api/purchases',['supplier_id'=>$supplier,'items'=>[['productId'=>$this->sku,'quantity'=>4,'costPrice'=>25]],
+            'paid'=>50,'request_key'=>(string)Str::uuid()])->assertOk()->json('id');
+        $second=$this->postJson('/api/purchases',['supplier_id'=>$supplier,'items'=>[['productId'=>$this->sku,'quantity'=>2,'costPrice'=>25]],
+            'paid'=>0,'request_key'=>(string)Str::uuid()])->assertOk()->json('id');
+        $this->assertEquals(1,DB::table('purchase_records')->where('id',$first)->value('doc_no'));
+        $this->assertEquals(2,DB::table('purchase_records')->where('id',$second)->value('doc_no'));
+        $this->actingAs($cashier);
+        $sale=$this->postJson('/api/sales',['items'=>[['productId'=>$this->sku,'quantity'=>1,'unitPrice'=>0]],'request_key'=>(string)Str::uuid(),
+            'status'=>'completed','discountType'=>'percentage','discountValue'=>0])->assertOk()->json('invoice.id');
+        $this->assertEquals(1,DB::table('sales_invoices')->where('id',$sale)->value('doc_no'));
+        $this->actingAs($admin);
+        $note=$this->postJson('/api/purchases/'.$first.'/returns',['items'=>[['productId'=>$this->sku,'quantity'=>1]],'request_key'=>(string)Str::uuid()])
+            ->assertOk()->json('id');
+        $this->assertEquals(1,DB::table('purchase_returns')->where('id',$note)->value('doc_no'));
+        $ledger=$this->getJson('/api/ledger')->assertOk();
+        $rows=collect($ledger->json('movements'));
+        $this->assertEquals(1,$rows->firstWhere('document_id',$first)['document_no']);
+        $this->assertEquals(2,$rows->firstWhere('document_id',$second)['document_no']);
+        $this->assertEquals(1,$rows->firstWhere('document_id',$sale)['document_no']);
+        $this->assertEquals(1,$rows->firstWhere('document_id',$note)['document_no']);
+    }
 }

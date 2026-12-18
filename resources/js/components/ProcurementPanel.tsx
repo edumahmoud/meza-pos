@@ -16,10 +16,10 @@ export default function ProcurementPanel({products,user,notify,onInventoryChange
   const [first,docs]=await Promise.all([getSuppliers(1),api<{purchases:any[];payments:any[];returns:any[];canPay:boolean;lastPage:number}>(`purchases?page=${page}`)]);
   const remaining=[];for(let i=2;i<=Math.min(first.lastPage,10);i++)remaining.push(...(await getSuppliers(i)).suppliers);
   setSuppliers([...first.suppliers,...remaining].map(x=>({id:x.id,name:x.name,phone:x.phone,taxNumber:x.tax_number,totalDebt:Number(x.total_debt),totalPaid:Number(x.total_paid),totalSupplied:Number(x.total_supplied),creditBalance:Number(x.credit_balance)})));
-  setPurchases(docs.purchases.map(x=>hydrateDates({id:x.id,supplierId:x.supplier_id,supplierName:x.supplier_name,items:x.items,
+  setPurchases(docs.purchases.map(x=>hydrateDates({id:x.id,docNo:Number(x.doc_no??0),supplierId:x.supplier_id,supplierName:x.supplier_name,items:x.items,
     totalAmount:Number(x.total_amount),paidAmount:Number(x.paid_amount),returnedAmount:Number(x.returned_amount),remainingAmount:Number(x.remaining_amount),
     paymentStatus:x.payment_status,timestamp:Number(x.timestamp),createdBy:x.created_by,notes:x.notes,supplierInvoiceNumber:x.supplier_reference,branchId:x.branch_id})));
-  setPayments(docs.payments.map(x=>hydrateDates({id:x.id,supplierId:x.supplier_id,purchaseId:x.purchase_id,amount:Number(x.amount),notes:x.notes,timestamp:Number(x.timestamp)})));
+  setPayments(docs.payments.map(x=>hydrateDates({id:x.id,docNo:Number(x.doc_no??0),supplierId:x.supplier_id,purchaseId:x.purchase_id,amount:Number(x.amount),notes:x.notes,timestamp:Number(x.timestamp)})));
   const grouped:Record<string,Record<string,number>>={};
   for(const r of docs.returns??[])for(const item of r.items){grouped[r.purchase_id]=grouped[r.purchase_id]??{};grouped[r.purchase_id][item.productId]=(grouped[r.purchase_id][item.productId]??0)+item.quantity;}
   setReturns(grouped);setCanPay(docs.canPay);setCanManage(first.canManage);setLastPage(docs.lastPage);setReady(true);setLoadError('');

@@ -103,6 +103,7 @@ export interface SaleItem {
 }
 
 export interface Invoice {
+  docNo?: number;
   id: string;
   items: SaleItem[];
   totalBeforeDiscount: number;
@@ -151,6 +152,8 @@ export interface Expense {
 
 export interface ReturnRecord {
   id: string;
+  docNo?: number;
+  invoiceDocNo?: number;
   invoiceId: string;
   items: ReturnItem[];
   totalRefund: number;
@@ -209,6 +212,7 @@ export interface PurchaseItem {
 
 export interface PurchaseRecord {
   id: string;
+  docNo?: number;
   supplierId: string;
   supplierName: string;
   items: PurchaseItem[];

@@ -1,9 +1,9 @@
 import React,{useCallback,useEffect,useState} from 'react';
 import {BarChart3} from 'lucide-react';
 import {api} from '../api';
+import {moneyFromCents as money} from '../format';
 type Row={branchId:string;branchName:string;netSalesCents:number;saleReturnsCents:number;costOfGoodsCents:number;grossProfitCents:number;expensesCents:number;supplierReturnsCents:number;netCashCents:number;stockValueCents:number};
 type Data={branches:Row[];totals:Record<string,number>;from:string|null;to:string|null};
-const money=(c:number)=>`${(Number(c)/100).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2})} ج.م`;
 export default function ReportsPanel(){
  const [data,setData]=useState<Data>();const [error,setError]=useState('');const [from,setFrom]=useState('');const [to,setTo]=useState('');
  const load=useCallback(async()=>{const q=new URLSearchParams();if(from)q.set('from',from);if(to)q.set('to',to);

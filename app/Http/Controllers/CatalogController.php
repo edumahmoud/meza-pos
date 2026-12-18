@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\DocumentNumbers;
 use App\Services\Scope;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,7 @@ class CatalogController extends Controller
     {
         DB::table('unified_archive')->insert(['id'=>(string)Str::uuid(),'item_type'=>$type,'item_id'=>$row->id,
             'original_data'=>json_encode($row,JSON_THROW_ON_ERROR),'deleted_by'=>$actor->id,'deleter_name'=>$actor->full_name,
-            'reason'=>$reason,'timestamp'=>now()->getTimestampMs()]);
+            'reason'=>$reason,'timestamp'=>now()->getTimestampMs(),'doc_no'=>DocumentNumbers::next('archive')]);
     }
 
     public function suppliers(Request $request): array

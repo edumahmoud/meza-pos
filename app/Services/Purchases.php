@@ -2,6 +2,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Services\DocumentNumbers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -53,13 +54,13 @@ class Purchases
             DB::table('purchase_records')->insert(['id'=>$id,'supplier_id'=>$supplierId,'supplier_name'=>$supplier->name,'items'=>json_encode($items,JSON_THROW_ON_ERROR),
                 'total_amount'=>$total/100,'paid_amount'=>$paidCents/100,'remaining_amount'=>$remaining/100,'credit_applied'=>$creditApplied/100,
                 'timestamp'=>now()->getTimestampMs(),'created_by'=>$actor->id,'branch_id'=>$actor->branch_id,'notes'=>$notes,'supplier_reference'=>$reference,
-                'payment_status'=>$remaining===0?'settled':($paidCents===0?'credit':'partial')]);
+                'payment_status'=>$remaining===0?'settled':($paidCents===0?'credit':'partial'),'doc_no'=>DocumentNumbers::next('purchase')]);
             DB::table('suppliers')->where('id',$supplierId)->update(['total_supplied'=>(Ledger::cents($supplier->total_supplied)+$total)/100,
                 'total_paid'=>(Ledger::cents($supplier->total_paid)+$paidCents)/100,'total_debt'=>(Ledger::cents($supplier->total_debt)+$remaining)/100,
                 'credit_balance'=>($creditAvailable-$creditApplied)/100]);
             if($paidCents>0){
                 DB::table('supplier_payments')->insert(['id'=>(string)Str::uuid(),'supplier_id'=>$supplierId,'purchase_id'=>$id,'amount'=>$paidCents/100,
-                    'notes'=>'دفعة وقت التوريد','timestamp'=>now()->getTimestampMs()]);
+                    'notes'=>'دفعة وقت التوريد','timestamp'=>now()->getTimestampMs(),'doc_no'=>DocumentNumbers::next('supplier_payment')]);
                 $this->ledger->cash($actor,'purchase_payment',$id,-$paidCents);
             }
             return $id;
@@ -103,7 +104,7 @@ class Purchases
             $applied=min($remainingCents,$credit); $carried=$credit-$applied;
             DB::table('purchase_returns')->insert(['id'=>$id,'purchase_id'=>$purchaseId,'supplier_id'=>$supplier->id,'branch_id'=>$actor->branch_id,
                 'items'=>json_encode($items,JSON_THROW_ON_ERROR),'credit_amount'=>$credit/100,'applied_to_payable'=>$applied/100,'credit_carried'=>$carried/100,
-                'carrying_value_cents'=>$carrying,'variance_cents'=>$credit-$carrying,'created_by'=>$actor->id,'timestamp'=>now()->getTimestampMs(),'notes'=>$notes]);
+                'carrying_value_cents'=>$carrying,'variance_cents'=>$credit-$carrying,'created_by'=>$actor->id,'timestamp'=>now()->getTimestampMs(),'notes'=>$notes,'doc_no'=>DocumentNumbers::next('purchase_return')]);
             DB::table('purchase_records')->where('id',$purchaseId)->update(['remaining_amount'=>($remainingCents-$applied)/100,
                 'returned_amount'=>(Ledger::cents($purchase->returned_amount)+$credit)/100,
                 'payment_status'=>$remainingCents-$applied===0?'settled':($purchase->paid_amount>0?'partial':'credit')]);
@@ -122,7 +123,7 @@ class Purchases
             if($cents<1 || $cents>Ledger::cents($supplier->credit_balance)) $this->invalid('amount','المبلغ أكبر من رصيد المورد الدائن.');
             $id=(string)Str::uuid();
             DB::table('supplier_refunds')->insert(['id'=>$id,'supplier_id'=>$supplierId,'branch_id'=>$actor->branch_id,'amount'=>$cents/100,
-                'created_by'=>$actor->id,'timestamp'=>now()->getTimestampMs(),'notes'=>$notes]);
+                'created_by'=>$actor->id,'timestamp'=>now()->getTimestampMs(),'notes'=>$notes,'doc_no'=>DocumentNumbers::next('supplier_refund')]);
             DB::table('suppliers')->where('id',$supplierId)->update(['credit_balance'=>(Ledger::cents($supplier->credit_balance)-$cents)/100]);
             $this->ledger->cash($actor,'supplier_refund',$id,$cents);
             return $id;
@@ -139,7 +140,7 @@ class Purchases
             $remaining=Ledger::cents($purchase->remaining_amount);
             if($cents<1 || $cents>$remaining) $this->invalid('amount','الدفعة تتجاوز المتبقي.');
             $id=(string)Str::uuid();
-            DB::table('supplier_payments')->insert(['id'=>$id,'supplier_id'=>$supplierId,'purchase_id'=>$purchaseId,'amount'=>$cents/100,'notes'=>$notes,'timestamp'=>now()->getTimestampMs()]);
+            DB::table('supplier_payments')->insert(['id'=>$id,'supplier_id'=>$supplierId,'purchase_id'=>$purchaseId,'amount'=>$cents/100,'notes'=>$notes,'timestamp'=>now()->getTimestampMs(),'doc_no'=>DocumentNumbers::next('supplier_payment')]);
             DB::table('purchase_records')->where('id',$purchaseId)->update(['paid_amount'=>(Ledger::cents($purchase->paid_amount)+$cents)/100,
                 'remaining_amount'=>($remaining-$cents)/100,'payment_status'=>$cents===$remaining?'cash':'partial']);
             DB::table('suppliers')->where('id',$supplierId)->update(['total_paid'=>(Ledger::cents($supplier->total_paid)+$cents)/100,

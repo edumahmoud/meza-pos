@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Services\DocumentNumbers;
 use App\Services\Scope;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -55,7 +56,7 @@ class BranchController extends Controller
             foreach (['sales_invoices','returns','purchase_records','expenses','cash_movements'] as $table)
                 if (DB::table($table)->where('branch_id',$id)->exists()) throw ValidationException::withMessages(['reason'=>'الفرع عليه حركات مالية أو مستندات.']);
             DB::table('unified_archive')->insert(['id'=>(string)Str::uuid(),'item_type'=>'branch','item_id'=>$id,'original_data'=>json_encode($branch,JSON_THROW_ON_ERROR),
-                'deleted_by'=>$actor->id,'deleter_name'=>$actor->full_name,'reason'=>$reason,'timestamp'=>now()->getTimestampMs()]);
+                'deleted_by'=>$actor->id,'deleter_name'=>$actor->full_name,'reason'=>$reason,'timestamp'=>now()->getTimestampMs(),'doc_no'=>DocumentNumbers::next('archive')]);
             DB::table('branches')->where('id',$id)->update(['is_deleted'=>true,'deletion_reason'=>$reason]);
         },3);
         return ['archived'=>true];

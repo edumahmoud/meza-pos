@@ -5,6 +5,7 @@ import {
   Receipt, Save, X, ShoppingBag, Phone, UserPlus, Eye, Clock, Calendar, Hash, Tag, Activity, Copy, Check, Calculator, Star, ArrowUpDown, Archive, PauseCircle, PlayCircle, UserCheck
 } from 'lucide-react';
 import { Product, Invoice, SaleItem, User as UserType, ViewType, SystemSettings } from '../types';
+import {dateOnly, money} from '../format';
 
 const copyToClipboard = (text: string, onShowToast?: any) => {
   navigator.clipboard.writeText(text);
@@ -80,10 +81,12 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
   const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' } | null>({ key: 'timestamp', direction: 'desc' });
 
   const openInvoices = useMemo(() => invoices.filter(inv => inv.status === 'open' && !inv.isDeleted), [invoices]);
+  const seesBranchDay = ['admin','general_manager','branch_manager','supervisor'].includes(user.role);
+  const today = dateOnly(Date.now());
   const userTodaySalesTotal = useMemo(() =>
-    invoices.filter(i => i.createdBy === user.id && i.status === 'completed' && !i.isDeleted && i.date === new Date().toLocaleDateString('ar-EG'))
+    invoices.filter(i => (seesBranchDay || i.createdBy === user.id) && i.status === 'completed' && !i.isDeleted && i.date === today)
     .reduce((sum, i) => sum + i.netTotal, 0),
-    [invoices, user.id]
+    [invoices, user.id, seesBranchDay, today]
   );
 
   // الكشف عن العميل المميز
@@ -238,7 +241,11 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
              </div>
 
              <div className="space-y-4 pt-4 border-t">
-               <div className="flex justify-between items-center"><label className="text-[10px] font-black text-slate-400 uppercase">الخصم</label><div className="flex bg-slate-100 rounded-lg p-1 gap-1"><button onClick={() => setDiscountType('percentage')} className={`px-2 py-1 rounded text-[10px] font-black ${discountType === 'percentage' ? 'bg-white shadow text-indigo-600' : 'text-slate-400'}`}>%</button><button onClick={() => setDiscountType('fixed')} className={`px-2 py-1 rounded text-[10px] font-black ${discountType === 'fixed' ? 'bg-white shadow text-indigo-600' : 'text-slate-400'}`}>ج.م</button></div></div>
+               <div className="flex justify-between items-center"><label className="text-[10px] font-black text-slate-400 uppercase">الخصم</label></div>
+               <div className="grid grid-cols-2 gap-1 bg-slate-100 rounded-xl p-1" role="group" aria-label="نوع الخصم">
+                 <button onClick={() => setDiscountType('percentage')} className={`py-2 rounded-lg text-[11px] font-black text-center transition-all ${discountType === 'percentage' ? 'bg-white shadow text-indigo-600' : 'text-slate-400'}`}>نسبة %</button>
+                 <button onClick={() => setDiscountType('fixed')} className={`py-2 rounded-lg text-[11px] font-black text-center transition-all ${discountType === 'fixed' ? 'bg-white shadow text-indigo-600' : 'text-slate-400'}`}>مبلغ ج.م</button>
+               </div>
                <input type="number" className="w-full px-5 py-3 bg-slate-50 rounded-xl outline-none font-black text-xs text-center" value={discountValue || ''} onChange={e => setDiscountValue(Number(e.target.value))} placeholder={`قيمة الخصم ${discountType === 'percentage' ? '%' : 'ج.م'}`} />
              </div>
 
@@ -281,7 +288,7 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
               <tbody className="divide-y divide-slate-50">
                  {sortedTodayLog.map(inv => (
                     <tr key={inv.id} className="hover:bg-slate-50 transition-all">
-                       <td className="px-6 py-3 text-indigo-600 cursor-pointer hover:underline" onClick={() => copyToClipboard(inv.id, onShowToast)}>#{inv.id}</td>
+                       <td className="px-6 py-3 text-indigo-600 cursor-pointer hover:underline" onClick={() => copyToClipboard(String(inv.docNo ?? ''), onShowToast)}>#{inv.docNo ?? '—'}</td>
                        <td className="px-6 py-3 text-slate-400">{inv.time}</td>
                        <td className="px-6 py-3">{inv.customerName || 'نقدي'}</td>
                        <td className="px-6 py-3 text-center text-slate-400">{inv.totalBeforeDiscount.toLocaleString()} ج.م</td>
@@ -306,7 +313,7 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
             <div className="p-6 max-h-[60vh] overflow-y-auto space-y-4">
                {openInvoices.map(inv => (
                  <div key={inv.id} className="p-4 bg-slate-50 rounded-2xl flex justify-between items-center border">
-                    <div><p className="text-xs font-black">#{inv.id}</p><p className="text-[10px] text-slate-400">{inv.netTotal} ج.م</p></div>
+                    <div><p className="text-xs font-black">#{inv.docNo ?? '—'}</p><p className="text-[10px] text-slate-400">{inv.netTotal} ج.م</p></div>
                     <button onClick={() => recallInvoice(inv)} className="p-2 bg-indigo-600 text-white rounded-lg"><PlayCircle size={14}/></button>
                  </div>
                ))}

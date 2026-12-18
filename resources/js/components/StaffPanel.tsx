@@ -1,6 +1,7 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {UserCog,Building2,Banknote} from 'lucide-react';
 import {api} from '../api';
+import {money, num} from '../format';
 
 type Staff={id:string;full_name:string;username:string;phone_number:string|null;role:string;branch_id:string;salary:string;days_worked_accumulated:number};
 type Payment={id:string;staff_id:string;amount:string;payment_type:string;payment_date:string;notes:string|null};
@@ -62,7 +63,7 @@ export default function StaffPanel({user,notify}:Props){
    <tbody>{data.staff.map(s=><tr key={s.id} className="border-t text-sm">
     <td className="p-3"><strong>{s.full_name}</strong><small className="block text-slate-500" dir="ltr">{s.username}</small></td>
     <td className="p-3">{roleName(s.role)}</td><td className="p-3">{branchName(s.branch_id)}</td>
-    <td className="p-3">{Number(s.salary).toLocaleString()} ج.م</td><td className="p-3">{s.days_worked_accumulated}</td>
+    <td className="p-3">{money(s.salary)}</td><td className="p-3">{s.days_worked_accumulated}</td>
     <td className="p-3 flex gap-2 flex-wrap">
      <button className="rounded-lg border px-2 py-1 text-xs" onClick={()=>{setPaying(s);setPay({amount:'',payment_type:'راتب',notes:''});}}><Banknote size={14} className="inline"/> صرف</button>
      <button className="rounded-lg border px-2 py-1 text-xs" onClick={()=>{const salary=window.prompt('الراتب الأساسي',String(Number(s.salary)));if(salary===null)return;
@@ -91,7 +92,7 @@ export default function StaffPanel({user,notify}:Props){
     <label className="block text-sm">المبلغ<input required type="number" min="0.01" step="0.01" className="block w-full border rounded-xl p-2" value={pay.amount} onChange={e=>setPay({...pay,amount:e.target.value})}/></label>
     <label className="block text-sm">ملاحظات<input className="block w-full border rounded-xl p-2" value={pay.notes} onChange={e=>setPay({...pay,notes:e.target.value})}/></label>
     <div className="flex gap-3"><button disabled={busy} className="bg-indigo-600 text-white rounded-xl px-4 py-2">تأكيد</button><button type="button" onClick={()=>setPaying(null)}>إلغاء</button></div>
-    {!!staffPayments(paying.id).length&&<div className="text-xs text-slate-500 max-h-32 overflow-y-auto">{staffPayments(paying.id).map(p=><p key={p.id}>{p.payment_date} · {p.payment_type} · {Number(p.amount).toLocaleString()} ج.م</p>)}</div>}
+    {!!staffPayments(paying.id).length&&<div className="text-xs text-slate-500 max-h-32 overflow-y-auto">{staffPayments(paying.id).map(p=><p key={p.id}>{p.payment_date} · {p.payment_type} · {money(p.amount)}</p>)}</div>}
    </div>
   </form>}
  </main>;
