@@ -7,6 +7,7 @@ import {
 import { Product, Invoice, SaleItem, User as UserType, ViewType, SystemSettings } from '../types';
 import {dateOnly, money} from '../format';
 import Amount from './Amount';
+import SlideToConfirm from './SlideToConfirm';
 
 const copyToClipboard = (text: string, onShowToast?: any) => {
   navigator.clipboard.writeText(text);
@@ -162,7 +163,7 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
   };
 
   return (
-    <div className="space-y-8 animate-in font-['Cairo'] pb-44 md:pb-12 select-text" dir="rtl">
+    <div className="space-y-8 animate-in font-['Cairo'] pb-64 md:pb-12 select-text" dir="rtl">
       <div className="flex flex-col md:flex-row justify-between items-center gap-4 md:gap-6 bg-white p-4 md:p-6 rounded-2xl md:rounded-[2.5rem] border border-slate-100 shadow-sm">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-indigo-600 text-white rounded-2xl flex items-center justify-center shadow-lg"><ShoppingCart size={24}/></div>
@@ -266,9 +267,9 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
              </div>
 
              <div className="flex justify-between items-center text-xs font-black text-slate-400 uppercase"><span>الإجمالي:</span><span className="text-slate-700">{cart.reduce((a, b) => a + b.subtotal, 0).toLocaleString()}</span></div>
-             <div className="md:hidden fixed bottom-16 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
+             <div className="md:hidden fixed bottom-[118px] inset-x-3 z-40 bg-white rounded-2xl shadow-lg border border-slate-100 px-4 py-2.5 flex items-center justify-between gap-3">
                <div><p className="text-[9px] font-black text-slate-400">الصافي</p><p className="font-black text-lg"><Amount value={Math.max(0, cart.reduce((a, b) => a + b.subtotal, 0) - (discountType === 'percentage' ? cart.reduce((a, b) => a + b.subtotal, 0) * discountValue / 100 : discountValue))}/></p></div>
-               <button disabled={saving || !cart.length} onClick={() => handleCheckout(false)} className="flex-1 max-w-[220px] py-3 bg-indigo-600 text-white font-black rounded-xl text-sm disabled:opacity-50">إتمام البيع</button>
+               <div className="flex-1 max-w-[230px]"><SlideToConfirm label="اسحب لإتمام البيع" busy={saving} disabled={!cart.length} onConfirm={() => handleCheckout(false)}/></div>
              </div>
              <div className="hidden md:block pt-6 border-t">
                <div className="text-center mb-6"><p className="text-[10px] font-black text-slate-400 uppercase">الصافي</p><h2 className="text-4xl font-black text-slate-800">{Math.max(0, cart.reduce((a, b) => a + b.subtotal, 0) - (discountType === 'percentage' ? (cart.reduce((a, b) => a + b.subtotal, 0) * discountValue / 100) : discountValue)).toLocaleString()} ج.م</h2></div>
