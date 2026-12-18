@@ -35,7 +35,21 @@ const Settings: React.FC<SettingsProps> = ({ onShowToast,settings,onSettings }) 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const unavailable = () => onShowToast('النسخ والاستعادة والمسح غير مفعّلة في المرحلة الأولى.','error');
-  const handleBackup=unavailable;
+  const handleBackup=async()=>{
+    setIsLoading(true);
+    try{
+      const res=await fetch('/api/export',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+      if(!res.ok) throw new Error(res.status===401?'انتهت الجلسة. سجّل الدخول من جديد.':'تعذر إنشاء النسخة الاحتياطية.');
+      const blob=await res.blob();
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url; a.download=`meeza-backup-${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      onShowToast('تم تنزيل النسخة الاحتياطية.','success');
+    }catch(err){onShowToast(err instanceof Error?err.message:'تعذر إنشاء النسخة الاحتياطية.','error');}
+    finally{setIsLoading(false);}
+  };
   const handleRestore=(event:React.ChangeEvent<HTMLInputElement>)=>{event.currentTarget.value='';unavailable();};
   const handleReset=unavailable;
   const toggle=async(name:'allow_invoice_suspension'|'global_system_lock',value:boolean)=>{

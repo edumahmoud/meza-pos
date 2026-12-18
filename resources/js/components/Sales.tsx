@@ -5,7 +5,7 @@ import {
   Receipt, Save, X, ShoppingBag, Phone, UserPlus, Eye, Clock, Calendar, Hash, Tag, Activity, Copy, Check, Calculator, Star, ArrowUpDown, Archive, PauseCircle, PlayCircle, UserCheck
 } from 'lucide-react';
 import { Product, Invoice, SaleItem, User as UserType, ViewType, SystemSettings } from '../types';
-import {dateOnly, money} from '../format';
+import {dateOnly, money, num} from '../format';
 import Amount from './Amount';
 import SlideToConfirm from './SlideToConfirm';
 
@@ -49,7 +49,7 @@ const InvoiceTemplate: React.FC<{ invoice: Invoice, settings: SystemSettings }> 
       <div className="flex justify-end">
         <div className="w-64 bg-indigo-50 p-6 rounded-3xl text-indigo-900">
           <div className="flex justify-between mb-2 text-xs font-black opacity-60 uppercase"><span>الإجمالي:</span><span>{invoice.totalBeforeDiscount.toLocaleString()}</span></div>
-          {invoice.discountValue > 0 && <div className="flex justify-between mb-4 text-xs font-black text-rose-500"><span>خصم:</span><span>- {invoice.discountValue.toLocaleString()}</span></div>}
+          {invoice.totalBeforeDiscount > invoice.netTotal && <div className="flex justify-between mb-4 text-xs font-black text-rose-500"><span>خصم:</span><span>- <Amount value={Math.round((invoice.totalBeforeDiscount - invoice.netTotal) * 100) / 100}/></span></div>}
           <div className="flex justify-between pt-4 border-t border-indigo-200 font-black"><span>الصافي:</span><span className="text-xl">{invoice.netTotal.toLocaleString()} {settings.currency}</span></div>
         </div>
       </div>
@@ -321,8 +321,11 @@ const Sales: React.FC<SalesProps> = ({ products, invoices, onSaveInvoice, onGoTo
                        <td className="px-6 py-3">{inv.customerName || 'نقدي'}</td>
                        <td className="px-6 py-3 text-center text-slate-400">{inv.totalBeforeDiscount.toLocaleString()} ج.م</td>
                        <td className="px-6 py-3 text-center text-rose-500">
-                          {inv.discountValue.toLocaleString()} ج.م
-                          {inv.totalBeforeDiscount > 0 && <span className="text-[7px] mr-1 opacity-60">({Math.round((inv.discountValue / inv.totalBeforeDiscount) * 100)}%)</span>}
+                          {(() => {
+                            const money = Math.max(0, Math.round((inv.totalBeforeDiscount - inv.netTotal) * 100) / 100);
+                            const pct = inv.totalBeforeDiscount > 0 ? (money / inv.totalBeforeDiscount) * 100 : 0;
+                            return <><Amount value={money}/>{money > 0 && <span className="text-[8px] mr-1 opacity-70">({num(pct, 1)}%)</span>}</>;
+                          })()}
                        </td>
                        <td className="px-6 py-3 text-center font-black">{inv.netTotal.toLocaleString()} ج.م</td>
                        <td className="px-6 py-3 text-left"><button onClick={() => setPreviewInvoice(inv)} className="p-1.5 bg-slate-100 text-slate-400 rounded-lg hover:bg-indigo-600 hover:text-white"><Eye size={12}/></button></td>

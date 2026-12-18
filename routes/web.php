@@ -8,6 +8,7 @@ use App\Http\Controllers\BranchController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ArchiveController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\SessionController;
@@ -46,6 +47,7 @@ Route::prefix('api')->middleware(\App\Http\Middleware\NoStore::class)->group(fun
         Route::get('reports',[ReportController::class,'summary']);
         Route::get('dashboard',[DashboardController::class,'show']);
         Route::get('archive',[ArchiveController::class,'index']);
+        Route::get('export',[ExportController::class,'download']);
         Route::get('messages',[MessageController::class,'index']);
         Route::post('messages',[MessageController::class,'store']);
         Route::post('messages/{id}/read',[MessageController::class,'read'])->whereUuid('id');

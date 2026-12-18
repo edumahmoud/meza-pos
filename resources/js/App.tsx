@@ -86,7 +86,12 @@ export default function App(){
     {currentView==='inventory'&&<Inventory products={pos.products}
       onCreateProduct={canManageCatalog?async(data)=>{await api('products','POST',data);await refresh();}:undefined}
       onUpdateProduct={async(id,updates)=>{await api(`products/${id}`,'PATCH',{name:updates.name,description:updates.description,retail_price:updates.retailPrice});await refresh();}}
-      onDeleteProduct={async(id,reason)=>{await api(`products/${id}`,'DELETE',{reason});await refresh();}}
+      onDeleteProduct={async(id,reason)=>{
+        await api(`products/${id}`,'DELETE',{reason});
+        await refresh();
+        const still=await api<{products:Array<{id:string}>}>('pos').then(r=>r.products.some(p=>p.id===id)).catch(()=>false);
+        if(still) throw new Error('الصنف ما اتشالش: عليه رصيد أو حركات. صفّر رصيده أو اعمل مرتجع قبل الحذف.');
+      }}
       onShowToast={notify} user={user} canDelete={canManageCatalog} onProductClick={setSelected} readOnly={!canManageCatalog}/>}
     {currentView==='settings'&&<Settings onShowToast={notify} settings={pos.settings} onSettings={settings=>{setPos({...pos,settings});void refresh().catch(e=>notify(e.message,'error'));}}/>}
     {currentView==='userProfile'&&<UserProfile user={user} staffPayments={[]} invoices={pos.invoices} onShowToast={notify} onUpdateCurrentUser={x=>setUser({...user,...x})}/>}
