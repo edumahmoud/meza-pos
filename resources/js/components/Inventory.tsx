@@ -8,6 +8,7 @@ import {
 import { Product, User as UserType } from '../types';
 import {money, num} from '../format';
 import Amount from './Amount';
+import StatCard from './StatCard';
 
 
 const copyToClipboard = (text: string, onShowToast?: any) => {
@@ -259,42 +260,13 @@ const Inventory: React.FC<InventoryProps> = ({ products, onUpdateProduct, onDele
       <label>سعر البيع<input className="block border rounded-xl p-2 w-full" required type="number" step="0.01" min="0" value={newProduct.retail_price} onChange={e=>setNewProduct({...newProduct,retail_price:Number(e.target.value)})}/></label>
       <label>وصف<input className="block border rounded-xl p-2 w-full" value={newProduct.description} onChange={e=>setNewProduct({...newProduct,description:e.target.value})}/></label>
       <div className="flex gap-3"><button disabled={busy} className="bg-indigo-600 text-white px-4 py-2 rounded-xl">حفظ الصنف</button><button type="button" onClick={()=>setNewProduct(null)}>إلغاء</button></div></form>}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-3 md:gap-4">
-        <div className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm col-span-1 md:col-span-2">
-          <div className="p-2 md:p-3 bg-indigo-50 text-indigo-600 rounded-lg md:rounded-xl w-fit mb-2 md:mb-4"><Landmark size={20}/></div>
-          <p className="text-[10px] font-black text-slate-400 uppercase mb-1">قيمة المخزون (جملة)</p>
-          <h3 className="text-base md:text-xl font-black text-slate-800">{stats.totalValue.toLocaleString()} ج.م</h3>
-        </div>
-
-        <div className="bg-white p-3 md:p-6 rounded-2xl md:rounded-[2.5rem] border border-slate-100 shadow-sm">
-          <div className="p-2 md:p-3 bg-indigo-50 text-indigo-600 rounded-lg md:rounded-xl w-fit mb-2 md:mb-4"><Hash size={20}/></div>
-          <p className="text-[10px] font-black text-slate-400 uppercase mb-1">عدد الأصناف</p>
-          <h3 className="text-base md:text-xl font-black text-slate-800">{stats.count} صنف</h3>
-        </div>
-
-        <div className="bg-white p-3 md:p-6 rounded-2xl md:rounded-[2.5rem] border border-slate-100 shadow-sm">
-          <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl w-fit mb-4"><Boxes size={20}/></div>
-          <p className="text-[10px] font-black text-slate-400 uppercase mb-1">إجمالي القطع</p>
-          <h3 className="text-base md:text-xl font-black text-emerald-600">{stats.totalPieces.toLocaleString()} ق</h3>
-        </div>
-
-        <div className="bg-white p-3 md:p-6 rounded-2xl md:rounded-[2.5rem] border border-slate-100 shadow-sm">
-          <div className="p-3 bg-rose-50 text-rose-600 rounded-xl w-fit mb-4"><AlertTriangle size={20}/></div>
-          <p className="text-[10px] font-black text-slate-400 uppercase mb-1">نواقص حرجة</p>
-          <h3 className="text-base md:text-xl font-black text-rose-600">{stats.lowStock} صنف</h3>
-        </div>
-
-        <div className="bg-white p-3 md:p-6 rounded-2xl md:rounded-[2.5rem] border border-slate-100 shadow-sm">
-          <div className="p-3 bg-orange-50 text-orange-600 rounded-xl w-fit mb-4"><PackageX size={20}/></div>
-          <p className="text-[10px] font-black text-slate-400 uppercase mb-1 leading-tight min-h-[2.2em]">بضاعة أوشكت على النفاذ</p>
-          <h3 className="text-base md:text-xl font-black text-orange-600">{stats.lowStock} صنف</h3>
-        </div>
-
-        <div className="bg-white p-3 md:p-6 rounded-2xl md:rounded-[2.5rem] border border-slate-100 shadow-sm">
-          <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl w-fit mb-4"><TrendingUp size={20}/></div>
-          <p className="text-[10px] font-black text-slate-400 uppercase mb-1">البيع المتوقع</p>
-          <h3 className="text-xs font-black text-emerald-600 leading-relaxed">{stats.totalPotential.toLocaleString()} ج.م</h3>
-        </div>
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-4">
+        <StatCard label="قيمة المخزون (جملة)" tone="indigo" icon={Landmark} value={<Amount value={stats.totalValue}/>}/>
+        <StatCard label="عدد الأصناف" tone="sky" icon={Hash} value={<>{num(stats.count)} صنف</>}/>
+        <StatCard label="إجمالي القطع" tone="emerald" icon={Boxes} value={<>{num(stats.totalPieces)} ق</>}/>
+        <StatCard label="نواقص حرجة" tone="rose" icon={AlertTriangle} value={<>{num(stats.lowStock)} صنف</>} pct={stats.count ? (stats.lowStock / stats.count) * 100 : 0}/>
+        <StatCard label="بضاعة أوشكت على النفاذ" tone="amber" icon={PackageX} value={<>{num(stats.lowStock)} صنف</>} pct={stats.count ? (stats.lowStock / stats.count) * 100 : 0}/>
+        <StatCard label="البيع المتوقع" tone="emerald" icon={TrendingUp} value={<Amount value={stats.totalPotential}/>}/>
       </div>
 
       <div className="bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm flex flex-col md:flex-row items-center gap-6">

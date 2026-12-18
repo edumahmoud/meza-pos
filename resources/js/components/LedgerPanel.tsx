@@ -3,6 +3,8 @@ import {Landmark,ArrowDownLeft,ArrowUpRight} from 'lucide-react';
 import {api} from '../api';
 import {docLabel, moneyFromCents, dt, num} from '../format';
 import Amount from './Amount';
+import StatCard from './StatCard';
+import {Wallet, Package} from 'lucide-react';
 const kindNames:Record<string,string>={opening:'رصيد افتتاحي',purchase:'دخول توريد',purchase_payment:'سداد وقت التوريد',supplier_payment:'دفعة مورد',
  purchase_return:'مرتجع توريد',purchase_refund:'رد نقدي من المورد',sale:'بيع',sale_return:'مرتجع بيع',expense:'مصروف'};
 type Row={id:string;kind:string;document_id:string;document_no:number|null;occurred_at:number;cash_cents:number|null;quantity_delta:number|null;stock_value_cents:number|null;product_name:string|null;quantity_after:number|null};
@@ -28,10 +30,12 @@ export default function LedgerPanel({notify}:{notify:(s:string,t:'success'|'erro
    <label>المبلغ<input required min="0.01" step="0.01" type="number" value={amount} onChange={e=>setAmount(e.target.value)} className="block border rounded-xl p-2"/></label>
    <button disabled={busy} className="bg-indigo-600 text-white rounded-xl px-4 py-2">حفظ المصروف</button>
   </form>}
-  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4"><div className="bg-white border rounded-2xl md:rounded-[2rem] p-4 md:p-5"><ArrowDownLeft className="text-emerald-600"/> المقبوضات <strong className="block text-lg md:text-xl mt-1"><Amount cents value={data.inflowCents}/></strong></div>
-   <div className="bg-white border rounded-2xl md:rounded-[2rem] p-4 md:p-5"><ArrowUpRight className="text-rose-600"/> المدفوعات <strong className="block text-lg md:text-xl mt-1"><Amount cents value={data.outflowCents}/></strong></div>
-   <div className="bg-indigo-950 text-white rounded-2xl md:rounded-[2rem] p-4 md:p-5">صافي حركة النقد <strong className="block text-lg md:text-xl mt-1"><Amount cents value={data.cashCents}/></strong><small>بدون رصيد افتتاحي نقدي</small></div>
-   <div className="bg-white border rounded-2xl md:rounded-[2rem] p-4 md:p-5">قيمة مخزون الفرع <strong className="block text-lg md:text-xl mt-1"><Amount cents value={data.stockValueCents}/></strong><small>الوحدات: {num(data.stockUnits)}</small></div></div>
+  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+   <StatCard label="المقبوضات" tone="emerald" icon={ArrowDownLeft} value={<Amount cents value={data.inflowCents}/>} bars={data.movements.filter(m=>m.cash_cents>0).map(m=>m.cash_cents)} hint="داخل الخزنة"/>
+   <StatCard label="المدفوعات" tone="rose" icon={ArrowUpRight} value={<Amount cents value={data.outflowCents}/>} bars={data.movements.filter(m=>m.cash_cents<0).map(m=>Math.abs(m.cash_cents))} hint="خارج الخزنة"/>
+   <StatCard label="صافي حركة النقد" tone="indigo" icon={Wallet} value={<Amount cents value={data.cashCents}/>} pct={Number(data.inflowCents)>0 ? (Number(data.cashCents)/Number(data.inflowCents))*100 : 0} hint="بدون رصيد افتتاحي"/>
+   <StatCard label="قيمة مخزون الفرع" tone="sky" icon={Package} value={<Amount cents value={data.stockValueCents}/>} hint={`الوحدات: ${num(data.stockUnits)}`}/>
+  </div>
   <section className="bg-white border rounded-[2rem] overflow-hidden"><h3 className="font-black p-5 border-b">آخر ١٠٠ حركة</h3>
   <div className="md:hidden divide-y">{data.movements.map(r=><div key={r.id} className="p-4 space-y-1">
     <div className="flex justify-between items-center"><span className="font-black text-sm">{kindNames[r.kind]||r.kind}</span><span className="text-[11px] text-slate-500">{dt(r.occurred_at)}</span></div>
